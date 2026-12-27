@@ -1,0 +1,378 @@
+/* No z-index on .wrap: the search bar must stack above the stays section, which
+   is pulled up into the hero, while the hero itself stays below it. */
+.wrap {
+  position: relative;
+  height: 100vh;
+  min-height: 680px;
+}
+.hero {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+}
+
+/* ---------- slides ---------- */
+.stack,
+.slide {
+  position: absolute;
+  inset: 0;
+}
+.stack {
+  will-change: transform;
+}
+.slide {
+  overflow: hidden;
+  visibility: hidden;
+}
+.slide:first-child {
+  visibility: visible;
+}
+.photo {
+  position: absolute;
+  inset: -3%;
+  transform: scale(1.04);
+  will-change: transform;
+}
+.tint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(84, 64, 74, 0.42) 0%,
+    rgba(84, 64, 74, 0.08) 26%,
+    transparent 46%
+  );
+}
+.mist {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  z-index: 3;
+  width: 34vw;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 236, 226, 0.75),
+    rgba(255, 236, 226, 0)
+  );
+  filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- giant titles ---------- */
+.title {
+  position: absolute;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.titleWide {
+  top: calc(74px + 3.2vh);
+  left: 2.6vw;
+  font-size: 8.25vw;
+  line-height: 0.9;
+}
+.titleTall {
+  top: calc(74px + 5vh);
+  left: 7vw;
+  font-size: 9.6vw;
+  line-height: 0.95;
+}
+.line {
+  display: flex;
+  column-gap: 0.24em;
+}
+.word {
+  overflow: hidden;
+}
+.word > span {
+  display: block;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.97) 0%,
+    rgba(255, 255, 255, 0.86) 36%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  background-clip: text;
+  color: transparent;
+}
+.slide:first-child .word > span {
+  animation: rise 1.15s var(--ease-reveal) backwards;
+  animation-delay: calc(250ms + var(--i) * 90ms);
+}
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+/* ---------- clouds: white on black, screened so only the white survives ---------- */
+.clouds,
+.sky {
+  position: absolute;
+  right: -4%;
+  left: -4%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  will-change: transform;
+}
+.clouds {
+  bottom: -6%;
+  z-index: 7;
+  height: 78%;
+}
+.sky {
+  top: -30%;
+  z-index: 6;
+  height: 80%;
+  opacity: 0;
+}
+.cloud {
+  position: absolute;
+  inset: 0;
+  background: url("/hero/clouds.webp") center bottom / cover no-repeat;
+  mix-blend-mode: screen;
+  /* the lower fade keeps the edge hidden once scrolling lifts the bank */
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 38%,
+    #000 86%,
+    transparent 100%
+  );
+}
+.sky .cloud {
+  transform: scaleY(-1);
+}
+.cloudFront {
+  animation: drift-front 26s ease-in-out infinite alternate;
+}
+.cloudBack {
+  opacity: 0.85;
+  animation: drift-back 34s ease-in-out infinite alternate;
+}
+@keyframes drift-front {
+  from {
+    transform: translateX(-2.5%);
+  }
+  to {
+    transform: translateX(2.5%);
+  }
+}
+@keyframes drift-back {
+  from {
+    transform: translate(3%, 0) scaleX(-1);
+  }
+  to {
+    transform: translate(-3%, 4%) scaleX(-1);
+  }
+}
+.fade {
+  position: absolute;
+  inset: auto 0 -1px;
+  z-index: 8;
+  height: 46%;
+  background: linear-gradient(
+    180deg,
+    rgba(247, 217, 198, 0) 0%,
+    rgba(247, 217, 198, 0.45) 45%,
+    rgba(247, 217, 198, 0.92) 78%,
+    #f7d9c6 90%
+  );
+  pointer-events: none;
+}
+
+/* ---------- right rail ----------
+   Laid out from custom properties alone, so it is right on the first server
+   paint and at every size. --row is the lit thumbnail's place in the column. */
+.rail {
+  --top: calc(74px + 8.5%);
+  --a: clamp(96px, 11.3vw, 190px);
+  --s: clamp(46px, 5.4vw, 92px);
+  --g: max(8px, 0.9vw);
+  --bar: max(40px, 4.7vw);
+  --right-of-lit: calc(14.5% + var(--a) / 2 + 0.8vw);
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+.thumb,
+.ring {
+  position: absolute;
+  left: 85.5%;
+  border-radius: 50%;
+}
+.thumb {
+  --d: var(--s);
+  top: calc(
+    var(--top) + var(--k) * (var(--s) + var(--g)) + var(--below) *
+      (var(--a) - var(--s))
+  );
+  left: calc(85.5% - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 26px rgba(60, 30, 30, 0.28);
+  pointer-events: auto;
+  transition:
+    top 0.9s var(--ease-layout),
+    left 0.9s var(--ease-layout),
+    width 0.9s var(--ease-layout),
+    height 0.9s var(--ease-layout),
+    scale 0.4s var(--ease-reveal),
+    box-shadow 0.4s;
+  animation: pop 0.9s var(--ease-reveal) backwards;
+  animation-delay: calc(0.35s + var(--k) * 140ms);
+}
+.thumb img {
+  border-radius: 50%;
+}
+.thumb[aria-pressed="true"] {
+  --d: var(--a);
+}
+.thumb::after {
+  content: "";
+  position: absolute;
+  inset: -12px; /* 9px clear of the 3px border */
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-layout);
+}
+.thumb[aria-pressed="true"]::after {
+  opacity: 1;
+}
+.thumb:hover {
+  scale: 1.07;
+  box-shadow: 0 18px 40px rgba(60, 30, 30, 0.42);
+}
+.thumb:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+.ring {
+  top: calc(var(--top) + var(--row) * (var(--s) + var(--g)) + var(--a) / 2);
+  aspect-ratio: 1;
+  border: 1.6px solid rgba(255, 255, 255, 0.5);
+  transform: translate(-50%, -50%);
+  transition: top 0.9s var(--ease-layout);
+  animation: appear 1.2s 0.6s backwards;
+}
+.ringInner {
+  width: calc(var(--a) + 10vw);
+}
+.ringOuter {
+  width: calc(var(--a) + 21.6vw);
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Connector and caption hide in place, then reopen beside the new thumbnail. */
+.connector,
+.caption {
+  position: absolute;
+  top: calc(
+    var(--top) + var(--caption-row) * (var(--s) + var(--g)) + var(--a) / 2
+  );
+}
+.connector {
+  right: var(--right-of-lit);
+  width: var(--bar);
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s var(--ease-layout);
+}
+.connector[data-shown] {
+  transform: none;
+  transition-duration: 0.6s;
+}
+.caption {
+  right: calc(var(--right-of-lit) + var(--bar) + 18px);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  transform: translateY(-50%);
+}
+.captionBar {
+  flex: none;
+  width: 3px;
+  height: max(84px, 6.5vw);
+  border-radius: 2px;
+  background: #fff;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.3s var(--ease-layout);
+}
+.caption[data-shown] .captionBar {
+  transform: none;
+  transition-duration: 0.6s;
+}
+.captionText {
+  clip-path: inset(-10px 100% -10px 0);
+  transition: clip-path 0.3s var(--ease-layout);
+}
+.caption[data-shown] .captionText {
+  clip-path: inset(-10px -10px -10px 0);
+  transition: clip-path 0.9s var(--ease-reveal);
+}
+.captionHeading {
+  font-size: clamp(26px, 2.75vw, 40px);
+  font-weight: 300;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-shadow: 0 2px 18px rgba(70, 35, 40, 0.45);
+}
+.captionBody {
+  max-width: 250px;
+  margin-top: 8px;
+  font-size: clamp(12px, 1vw, 14.5px);
+  line-height: 1.45;
+  opacity: 0.88;
+  text-shadow: 0 1px 12px rgba(70, 35, 40, 0.55);
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    min-height: 730px;
+  }
+  /* clear of the two-line title */
+  .rail {
+    --top: calc(74px + 3.2vh + 26vw);
+  }
+  .title {
+    width: 80vw;
+    white-space: normal;
+  }
+  .titleWide {
+    left: 5vw;
+    font-size: 13vw;
+  }
+  .titleTall {
+    left: 5vw;
+    font-size: 14vw;
+  }
+  .line {
+    flex-wrap: wrap;
+  }
+  .connector,
+  .caption {
+    display: none;
+  }
+}

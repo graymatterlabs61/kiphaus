@@ -19,7 +19,7 @@ export default function HostPropertyEditPage({ params }: { params: Promise<{ id:
 
   return (
     <HostShell>
-      <h1 className="font-perfectly-nineties-regular text-heading text-ink-black leading-heading">Edit property</h1>
+      <h1 className="font-perfectly-nineties-regular text-[clamp(36px,4.3vw,64px)] leading-[1.04] tracking-[-0.02em]">Edit property</h1>
       <p className="mt-2 max-w-xl text-body-sm text-smoke tracking-body-sm">
         Changes to verified details (address, ownership) may re-trigger Level 2 review.
       </p>
@@ -29,7 +29,7 @@ export default function HostPropertyEditPage({ params }: { params: Promise<{ id:
         ) : !draft ? (
           <p className="text-body-sm text-smoke tracking-body-sm">Loading…</p>
         ) : (
-          <PropertyForm propertyId={id} initial={draft} initialPhotos={draft.photos} submitLabel="Save changes" />
+          <PropertyForm propertyId={id} initial={draft} initialPhotos={draft.photos} />
         )}
       </FadeIn>
     </HostShell>

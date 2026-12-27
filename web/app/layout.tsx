@@ -1,4 +1,4 @@
-import { JetBrains_Mono, Inter, Playfair_Display } from "next/font/google"
+import { Gilda_Display, JetBrains_Mono, Urbanist } from "next/font/google"
 import type { Metadata } from "next"
 
 import "./globals.css"
@@ -6,16 +6,15 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@/hooks"
 import { cn } from "@/lib/utils";
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+const fontSans = Urbanist({ subsets: ["latin"], variable: "--font-sans" })
 
 const fontMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
 
-// DESIGN.md's "Perfectly Nineties Regular" is a paid display serif; Playfair Display
-// is the documented substitute.
-const fontDisplay = Playfair_Display({
+// The variable keeps its legacy name; 27 files already use the matching utility.
+const fontDisplay = Gilda_Display({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-perfectly-nineties-regular",
@@ -57,7 +56,7 @@ export default function RootLayout({
         "antialiased",
         fontMono.variable,
         "font-sans",
-        inter.variable,
+        fontSans.variable,
         fontDisplay.variable
       )}
     >

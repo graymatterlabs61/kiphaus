@@ -36,7 +36,7 @@ export function AmenitiesModal({ amenities }: { amenities: PropertyAmenity[] }) 
     <Dialog>
       <DialogTrigger
         render={
-          <Button variant="outline" className="mt-8 border-border text-ink-black hover:bg-muted font-semibold text-base py-6 px-6" />
+          <Button variant="outline" className="mt-8 h-12 px-6 text-base font-semibold" />
         }
       >
         Show all {amenities.length} amenities

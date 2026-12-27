@@ -1,25 +1,28 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Heart, Share, Star, Medal, MapPin, ChevronRight, Calendar as CalendarIcon } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { SiteHeader } from "@/components/layout/header"
 import { SiteFooter } from "@/components/layout/footer"
+import { DotCursor } from "@/components/shared/dot-cursor"
 import { PropertyGallery } from "@/components/features/guest/property-gallery"
-import { SaveButton } from "@/components/features/guest/save-button"
-import { ReserveButton } from "@/components/features/guest/reserve-button"
-import { MessageHostButton } from "@/components/features/guest/message-host-button"
+import { BookingCard } from "@/components/features/guest/booking-card"
 import { AmenitiesModal } from "@/components/features/guest/amenities-modal"
-import { PropertyCard } from "@/components/features/guest/property-card"
+import { ChecksDone } from "@/components/features/guest/checks-done"
+import { StaysGrid } from "@/components/features/guest/stays-grid"
+import { Stars } from "@/components/features/guest/stars"
 import { getAmenityIcon } from "@/lib/amenity-icons"
-import { BookingCalendar } from "@/components/features/guest/booking-calendar"
 import { PropertyMap } from "@/components/features/guest/property-map"
-import { Button } from "@/components/ui/button"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { fetchProperties, fetchPropertyById } from "@/lib/api"
-import { Separator } from "@/components/ui/separator"
 import { HostCard } from "@/components/features/guest/host-card"
-import { FadeIn } from "@/components/motion/fade-in"
-import { StaggerList, StaggerItem } from "@/components/motion/stagger-list"
+import type { Review } from "@/types"
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}): Promise<Metadata> {
   const { id } = await params
   const property = await fetchPropertyById(id)
   if (!property) return {}
@@ -35,7 +38,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   }
 }
 
-export default async function PropertyDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PropertyDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
   const { id } = await params
   const property = await fetchPropertyById(id)
   if (!property) notFound()
@@ -44,255 +51,291 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
     .filter((candidate) => candidate.id !== property.id)
     .slice(0, 4)
 
+  const crumbs = [
+    { href: "/", label: "Home" },
+    { href: "/s", label: "Type of places to stay" },
+    {
+      href: `/s?type=${encodeURIComponent(property.propertyType)}`,
+      label: `${property.propertyType}s`,
+    },
+  ]
+  const place =
+    property.region && property.region !== property.city
+      ? `${property.city}, ${property.region}`
+      : property.city
+
   return (
     <>
+      <DotCursor />
       <SiteHeader />
-      <main className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8 pt-6 pb-20">
+      <main className="relative bg-[linear-gradient(180deg,var(--card)_calc(100%-260px),var(--background))]">
+        <div className="absolute inset-x-0 top-0 h-[290px] bg-peach" />
+        <div className="relative px-[clamp(20px,9.5vw,170px)] pt-6 pb-24">
+          <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px]">
+            <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              {crumbs.map(({ href, label }) => (
+                <li key={href} className="flex items-center gap-2">
+                  <Link
+                    href={href}
+                    className="hover:underline hover:underline-offset-4"
+                  >
+                    {label}
+                  </Link>
+                  <ChevronRight
+                    className="size-3 opacity-60"
+                    aria-hidden="true"
+                  />
+                </li>
+              ))}
+              <li aria-current="page" className="text-muted-foreground">
+                {property.title}, {property.city}
+              </li>
+            </ol>
+          </nav>
 
-        {/* Header */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-[26px] font-semibold text-ink-black">{property.title}</h1>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-black">
-              <span className="flex items-center gap-1 font-semibold">
-                <Star className="size-4 fill-current" />
-                {property.rating}
-              </span>
-              <span className="underline font-semibold">{property.reviewCount} reviews</span>
-              <span>·</span>
-              <span className="flex items-center gap-1">
-                {property.hostBadge && <><Medal className="size-4 text-muted-foreground" /> <span className="text-muted-foreground">{property.hostBadge}</span> <span>·</span></>}
-              </span>
-              <span className="underline font-semibold">{property.city}, {property.region}, India</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-4 text-sm font-semibold underline">
-            <button className="flex items-center gap-2 hover:bg-muted p-2 rounded-md transition"><Share className="size-4" /> Share</button>
-            <SaveButton propertyId={property.id} triggerRender={<button className="flex items-center gap-2 hover:bg-muted p-2 rounded-md transition" />}>
-              <Heart className="size-4" /> Save
-            </SaveButton>
-          </div>
-        </div>
+          <div className="grid items-start gap-x-[clamp(28px,4vw,60px)] gap-y-10 min-[1001px]:grid-cols-[1.18fr_1fr]">
+            <PropertyGallery property={property} />
 
-        {/* Gallery */}
-        <FadeIn inView={false}>
-          <PropertyGallery images={property.images} title={property.title} />
-        </FadeIn>
-
-        {/* Two Column Layout */}
-        <div className="mt-8 grid gap-12 md:grid-cols-[1fr_33.333333%]">
-
-          {/* Left Column */}
-          <div className="space-y-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-[22px] font-semibold text-ink-black">Entire rental unit hosted by {property.hostName}</h2>
-                <p className="text-ink-black">
-                  {property.guests} guests · 1 bedroom · {property.beds} {property.beds === 1 ? "bed" : "beds"} · 1 bath
+            <div>
+              <div className="rise-in [--i:0]">
+                <h1 className="font-perfectly-nineties-regular text-[clamp(30px,2.65vw,38px)] leading-[1.12] text-foreground">
+                  {property.title}
+                </h1>
+                <p className="mt-3 flex items-center gap-2 text-[14px] text-muted-foreground">
+                  Hosted by
+                  <Avatar className="size-5">
+                    {property.host.photo && (
+                      <AvatarImage src={property.host.photo} alt="" />
+                    )}
+                    <AvatarFallback className="text-[10px]">
+                      {property.hostName.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="font-semibold text-foreground">
+                    {property.hostName}
+                  </span>
                 </p>
               </div>
-              <div className="size-14 rounded-full overflow-hidden bg-muted flex items-center justify-center text-xl font-semibold text-muted-foreground">
-                {property.hostName.charAt(0)}
-              </div>
-            </div>
 
-            <Separator />
-
-            {/* Highlights */}
-            <div className="space-y-6">
-              <div className="flex gap-4">
-                <Medal className="size-8 text-ink-black shrink-0" />
-                <div>
-                  <h3 className="font-semibold text-ink-black">{property.hostName} is a Superhost</h3>
-                  <p className="text-muted-foreground text-sm">Superhosts are experienced, highly rated hosts who are committed to providing great stays for guests.</p>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <MapPin className="size-8 text-ink-black shrink-0" />
-                <div>
-                  <h3 className="font-semibold text-ink-black">Great location</h3>
-                  <p className="text-muted-foreground text-sm">100% of recent guests gave the location a 5-star rating.</p>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <CalendarIcon className="size-8 text-ink-black shrink-0" />
-                <div>
-                  <h3 className="font-semibold text-ink-black">Free cancellation</h3>
-                  <p className="text-muted-foreground text-sm">{property.cancellationPolicy} cancellation policy.</p>
-                </div>
-              </div>
-            </div>
-
-            <Separator />
-
-            {/* Description */}
-            <div>
-              <p className="text-ink-black leading-relaxed line-clamp-6">{property.description}</p>
-              <button className="mt-4 flex items-center gap-1 font-semibold underline text-ink-black">Show more <ChevronRight className="size-4" /></button>
-            </div>
-
-            <Separator />
-
-            {/* Amenities */}
-            <div>
-              <h2 className="text-[22px] font-semibold text-ink-black mb-6">What this place offers</h2>
-              <ul className="grid grid-cols-2 gap-y-4 gap-x-4 text-ink-black">
-                {property.amenities.slice(0, 10).map((amenity) => {
-                  const Icon = getAmenityIcon(amenity)
-                  return (
-                    <li key={amenity.name} className="flex items-center gap-4">
-                      <Icon className="size-6 shrink-0 text-graphite" strokeWidth={1.5} />
-                      {amenity.name}
-                    </li>
-                  )
-                })}
-              </ul>
-              {property.amenities.length > 0 && <AmenitiesModal amenities={property.amenities} />}
-            </div>
-
-            <Separator />
-
-            {/* Calendar */}
-            <BookingCalendar city={property.city} pricePerNight={property.pricePerNight} />
-
-          </div>
-
-          {/* Right Column - Sticky Booking Card */}
-          <aside className="relative">
-            <div className="sticky top-28 rounded-xl border border-border bg-card p-6 shadow-[0_6px_16px_rgba(0,0,0,0.12)]">
-              <div className="mb-6 flex items-baseline gap-1">
-                <span className="text-[22px] font-semibold text-ink-black">₹{property.pricePerNight.toLocaleString("en-IN")}</span>
-                <span className="text-ink-black">night</span>
+              <div className="mt-7 rise-in [--i:1]">
+                <h2 className="font-perfectly-nineties-regular text-[22px] text-foreground">
+                  About {property.title}
+                </h2>
+                <p className="mt-2.5 text-[15px] leading-relaxed whitespace-pre-line text-muted-foreground">
+                  {property.description}
+                </p>
+                <p className="mt-3 text-[15px] font-medium text-foreground">
+                  Sleeps {property.guests}, {property.beds}{" "}
+                  {property.beds === 1 ? "bed" : "beds"},{" "}
+                  {property.cancellationPolicy.toLowerCase()} cancellation
+                </p>
               </div>
 
-              <div className="mb-4 rounded-xl border border-border overflow-hidden">
-                <div className="flex border-b border-border">
-                  <div className="flex-1 p-3 border-r border-border cursor-pointer">
-                    <div className="text-[10px] font-bold uppercase text-ink-black">Check-in</div>
-                    <div className="text-sm text-muted-foreground">Add date</div>
-                  </div>
-                  <div className="flex-1 p-3 cursor-pointer">
-                    <div className="text-[10px] font-bold uppercase text-ink-black">Checkout</div>
-                    <div className="text-sm text-muted-foreground">Add date</div>
-                  </div>
-                </div>
-                <div className="p-3 cursor-pointer flex justify-between items-center">
-                  <div>
-                    <div className="text-[10px] font-bold uppercase text-ink-black">Guests</div>
-                    <div className="text-sm text-ink-black">1 guest</div>
-                  </div>
-                  <ChevronRight className="size-5 text-ink-black rotate-90" />
-                </div>
+              {/* z-10: the date picker opens over the blocks below */}
+              <div className="relative z-10 mt-7 rise-in [--i:2]">
+                <BookingCard property={property} />
               </div>
 
-              <ReserveButton propertyId={property.id} />
-              <MessageHostButton propertyId={property.id} />
-
-              <p className="mt-4 text-center text-sm text-ink-black">You won&rsquo;t be charged yet</p>
-              <p className="mt-2 text-center text-sm text-muted-foreground">
-                Exact pricing for your dates shows on the next step.
-              </p>
-            </div>
-          </aside>
-        </div>
-
-        {/* Full Width Sections Below Split */}
-
-        {/* Reviews */}
-        <div className="mt-12 pt-12 border-t border-border">
-          <div className="mb-8 flex items-center gap-4 text-ink-black">
-            <Star className="size-6 fill-current" />
-            <h2 className="text-[22px] font-semibold">{property.rating} · {property.reviewCount} reviews</h2>
-          </div>
-          <div className="grid gap-x-16 gap-y-10 md:grid-cols-2">
-            {property.reviews.slice(0, 6).map((review) => (
-              <div key={review.id} className="space-y-4">
-                <div className="flex items-center gap-4">
-                  <div className="size-12 rounded-full bg-muted flex items-center justify-center text-lg font-semibold text-muted-foreground">
-                    {review.author.charAt(0)}
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-ink-black">{review.author}</h3>
-                    <p className="text-sm text-muted-foreground">{review.date}</p>
-                  </div>
-                </div>
-                <p className="text-ink-black line-clamp-3 leading-relaxed">{review.text}</p>
-                {review.hostReply && (
-                  <div className="mt-2 pl-4 border-l-2 border-border">
-                    <p className="text-sm font-semibold mb-1">Response from {property.hostName}</p>
-                    <p className="text-sm text-ink-black">{review.hostReply}</p>
-                  </div>
+              <div className="mt-8 flex rise-in flex-wrap items-center gap-x-5 gap-y-3 border-y border-border py-5 [--i:3]">
+                {property.reviewCount > 0 ? (
+                  <>
+                    <p className="flex items-center gap-2">
+                      <span className="text-[20px] font-semibold">
+                        {property.rating.toFixed(1)}
+                      </span>
+                      <span className="text-[14px] text-muted-foreground">
+                        ({property.reviewCount}{" "}
+                        {property.reviewCount === 1 ? "review" : "reviews"})
+                      </span>
+                      <Stars
+                        rating={property.rating}
+                        className="text-[13px] text-heart"
+                      />
+                    </p>
+                    <div className="flex -space-x-3">
+                      {property.reviews.slice(0, 3).map((review) => (
+                        <Avatar
+                          key={review.id}
+                          className="size-[38px] border-2 border-card"
+                          title={review.author}
+                        >
+                          <AvatarFallback className="text-[14px] font-semibold text-foreground">
+                            {review.author.charAt(0)}
+                          </AvatarFallback>
+                        </Avatar>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-[15px] text-muted-foreground">
+                    No reviews yet
+                  </p>
                 )}
+                {/* Reviews are written from a completed trip, so this goes to Trips. */}
+                <Link
+                  href="/trips"
+                  className="ml-auto rounded-[20px] border-[1.4px] border-foreground px-5 py-1.5 text-[14px] font-medium transition-colors duration-300 hover:bg-foreground hover:text-background"
+                >
+                  Rate Now
+                </Link>
               </div>
-            ))}
-          </div>
-          <Button variant="outline" className="mt-8 border-border text-ink-black hover:bg-muted font-semibold text-base py-6 px-6">
-            Show all {property.reviewCount} reviews
-          </Button>
-        </div>
 
-        {/* Map / Location */}
-        <div className="mt-12 pt-12 border-t border-border">
-          <h2 className="text-[22px] font-semibold text-ink-black mb-6">Where you&rsquo;ll be</h2>
-          <p className="mb-6 text-ink-black">{property.city}, {property.region}, India</p>
-          <PropertyMap lat={property.lat} lng={property.lng} label={`${property.city}, ${property.region}`} />
-          <p className="mt-6 text-ink-black font-semibold">Exact location provided after booking.</p>
-        </div>
-
-        {/* Host Details */}
-        <div className="mt-12 pt-12 border-t border-border">
-          <HostCard host={property.host} />
-        </div>
-
-        {/* Things to know */}
-        <div className="mt-12 pt-12 border-t border-border">
-          <h2 className="text-[22px] font-semibold text-ink-black mb-6">Things to know</h2>
-          <div className="grid gap-8 md:grid-cols-3">
-            <div>
-              <h3 className="font-semibold text-ink-black mb-3">House rules</h3>
-              <ul className="space-y-3 text-ink-black">
-                {property.houseRules.map((rule) => (
-                  <li key={rule}>{rule}</li>
-                ))}
-              </ul>
-              <button className="mt-4 flex items-center gap-1 font-semibold underline text-ink-black">Show more <ChevronRight className="size-4" /></button>
-            </div>
-            <div>
-              <h3 className="font-semibold text-ink-black mb-3">Safety & property</h3>
-              <ul className="space-y-3 text-ink-black">
-                <li>No carbon monoxide alarm</li>
-                <li>No smoke alarm</li>
-                <li>Security camera/recording device</li>
-              </ul>
-              <button className="mt-4 flex items-center gap-1 font-semibold underline text-ink-black">Show more <ChevronRight className="size-4" /></button>
-            </div>
-            <div>
-              <h3 className="font-semibold text-ink-black mb-3">Cancellation policy</h3>
-              <ul className="space-y-3 text-ink-black">
-                <li>{property.cancellationPolicy}</li>
-                <li>Review the Host&rsquo;s full cancellation policy which applies even if you cancel for illness or disruptions caused by COVID-19.</li>
-              </ul>
-              <button className="mt-4 flex items-center gap-1 font-semibold underline text-ink-black">Show more <ChevronRight className="size-4" /></button>
+              {property.amenities.length > 0 && (
+                <div className="mt-8 rise-in [--i:4]">
+                  <h2 className="font-perfectly-nineties-regular text-[22px] text-foreground">
+                    Amenities
+                  </h2>
+                  <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 min-[480px]:grid-cols-3">
+                    {property.amenities.slice(0, 6).map((amenity) => {
+                      const Icon = getAmenityIcon(amenity)
+                      return (
+                        <li
+                          key={amenity.name}
+                          className="flex items-center gap-3 text-[14.5px]"
+                        >
+                          <Icon
+                            className="size-6 shrink-0"
+                            strokeWidth={1.25}
+                          />
+                          {amenity.name}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                  {property.amenities.length > 6 && (
+                    <AmenitiesModal amenities={property.amenities} />
+                  )}
+                </div>
+              )}
             </div>
           </div>
-        </div>
 
-        {/* More stays */}
-        {similar.length > 0 && (
-          <div className="mt-12 pt-12 border-t border-border">
-            <h2 className="text-[22px] font-semibold text-ink-black mb-6">More stays in {property.city}</h2>
-            <StaggerList className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-              {similar.map((candidate) => (
-                <StaggerItem key={candidate.id}>
-                  <PropertyCard property={candidate} />
-                </StaggerItem>
-              ))}
-            </StaggerList>
+          <div className="mt-[clamp(72px,8vw,120px)]">
+            <ChecksDone level={property.verificationLevel} />
           </div>
-        )}
 
+          {/* Reviews */}
+          {property.reviews.length > 0 && (
+            <div className="mt-[clamp(72px,8vw,120px)]">
+              <h2 className="mb-8 font-perfectly-nineties-regular text-[clamp(28px,2.9vw,42px)] leading-[1.08] tracking-[-0.01em] text-foreground">
+                What guests say
+              </h2>
+              <Reviews
+                reviews={property.reviews.slice(0, 4)}
+                hostName={property.hostName}
+              />
+              {property.reviews.length > 4 && (
+                <details className="group mt-10">
+                  <summary className="inline-flex h-12 cursor-pointer list-none items-center rounded-full border border-foreground/40 px-6 text-[16px] font-semibold transition-colors group-open:hidden hover:bg-foreground hover:text-background [&::-webkit-details-marker]:hidden">
+                    Show {property.reviews.length - 4} more{" "}
+                    {property.reviews.length === 5 ? "review" : "reviews"}
+                  </summary>
+                  <Reviews
+                    reviews={property.reviews.slice(4)}
+                    hostName={property.hostName}
+                  />
+                </details>
+              )}
+            </div>
+          )}
+
+          {/* Map / Location */}
+          <div className="mt-[clamp(72px,8vw,120px)]">
+            <h2 className="mb-6 font-perfectly-nineties-regular text-[clamp(28px,2.9vw,42px)] leading-[1.08] tracking-[-0.01em] text-foreground">
+              Where you&rsquo;ll be
+            </h2>
+            <p className="mb-6 text-muted-foreground">{place}, India</p>
+            {property.lat || property.lng ? (
+              <>
+                <PropertyMap
+                  lat={property.lat}
+                  lng={property.lng}
+                  label={place}
+                />
+                <p className="mt-6 font-semibold text-ink-black">
+                  The circle shows the area, not the exact address.
+                </p>
+              </>
+            ) : (
+              <p>The host hasn&rsquo;t put this home on the map yet.</p>
+            )}
+          </div>
+
+          {/* Host Details */}
+          <div className="mt-[clamp(72px,8vw,120px)]">
+            <HostCard host={property.host} />
+          </div>
+
+          {/* Things to know */}
+          <div className="mt-[clamp(72px,8vw,120px)]">
+            <h2 className="mb-6 font-perfectly-nineties-regular text-[clamp(28px,2.9vw,42px)] leading-[1.08] tracking-[-0.01em] text-foreground">
+              Things to know
+            </h2>
+            <div className="grid gap-x-16 gap-y-10 text-[16px] leading-relaxed min-[801px]:grid-cols-2">
+              {property.houseRules.length > 0 && (
+                <div className="border-t border-foreground/15 pt-5">
+                  <h3 className="mb-3 text-[17px] font-semibold">
+                    House rules
+                  </h3>
+                  <ul className="space-y-2 text-muted-foreground">
+                    {property.houseRules.map((rule) => (
+                      <li key={rule}>{rule}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <div className="border-t border-foreground/15 pt-5">
+                <h3 className="mb-3 text-[17px] font-semibold">
+                  {property.cancellationPolicy} cancellation
+                </h3>
+                {/* Same rule as Booking.calculate_refund in the API. */}
+                <p className="max-w-[52ch] text-muted-foreground">
+                  Cancel 7 days or more before check-in for a full refund, or 3
+                  to 6 days before for half. After that there is no refund.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {similar.length > 0 && (
+            <section className="mt-[clamp(72px,8vw,120px)]">
+              <h2 className="mb-7 font-perfectly-nineties-regular text-[clamp(28px,2.9vw,42px)] leading-[1.08] tracking-[-0.01em] text-foreground">
+                Similar Places to Stay
+              </h2>
+              <StaysGrid properties={similar} />
+            </section>
+          )}
+        </div>
       </main>
       <SiteFooter />
     </>
+  )
+}
+
+function Reviews({
+  reviews,
+  hostName,
+}: {
+  reviews: Review[]
+  hostName: string
+}) {
+  return (
+    <ul className="grid gap-x-16 gap-y-10 min-[801px]:grid-cols-2">
+      {reviews.map((review) => (
+        <li key={review.id} className="border-t border-foreground/15 pt-6">
+          <p className="text-[18px] leading-relaxed">{review.text}</p>
+          <p className="mt-4 text-[15px]">
+            <span className="font-semibold">{review.author}</span>{" "}
+            <span className="text-muted-foreground">{review.date}</span>
+          </p>
+          {review.hostReply && (
+            <div className="mt-4 rounded-[14px] bg-muted px-5 py-4 text-[15px] leading-relaxed">
+              <p className="font-semibold">{hostName} replied</p>
+              <p className="mt-1">{review.hostReply}</p>
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
   )
 }

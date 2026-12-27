@@ -14,7 +14,7 @@ export function MessageHostButton({ propertyId }: { propertyId: string }) {
   const [isStarting, setIsStarting] = useState(false)
 
   const trigger = (
-    <Button variant="outline" className="mt-3 w-full rounded-lg py-6 text-base font-semibold">
+    <Button variant="outline" className="mt-3 h-12 w-full rounded-full bg-transparent text-[16px] font-semibold">
       <MessageCircle className="size-4" /> Message host
     </Button>
   )
@@ -38,7 +38,7 @@ export function MessageHostButton({ propertyId }: { propertyId: string }) {
   }
 
   return (
-    <Button variant="outline" className="mt-3 w-full rounded-lg py-6 text-base font-semibold" disabled={isStarting} onClick={handleClick}>
+    <Button variant="outline" className="mt-3 h-12 w-full rounded-full bg-transparent text-[16px] font-semibold" disabled={isStarting} onClick={handleClick}>
       <MessageCircle className="size-4" /> {isStarting ? "Starting…" : "Message host"}
     </Button>
   )

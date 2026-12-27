@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { SiteHeader } from "@/components/layout/header"
 import { SiteFooter } from "@/components/layout/footer"
+import { SkyBand } from "@/components/shared/sky-band"
 import { AccountNav } from "@/components/features/guest/account-nav"
 import { PropertyCard } from "@/components/features/guest/property-card"
 import { FadeIn } from "@/components/motion/fade-in"
@@ -21,8 +22,9 @@ export default function GuestWishlistsPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-6 lg:px-8">
-        <h1 className="font-perfectly-nineties-regular text-heading text-ink-black leading-heading">Wishlists</h1>
+      <main className="gutter relative isolate pt-12 pb-24">
+        <SkyBand />
+        <h1 className="font-perfectly-nineties-regular text-[clamp(36px,4.3vw,64px)] leading-[1.04] tracking-[-0.02em]">Wishlists</h1>
 
         <div className="mt-8 flex flex-col gap-10 md:flex-row">
           <AccountNav />
@@ -31,7 +33,7 @@ export default function GuestWishlistsPage() {
             {saved === null ? (
               <p className="text-body-sm text-smoke tracking-body-sm">Loading…</p>
             ) : saved.length === 0 ? (
-              <FadeIn inView={false} className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border px-6 py-20 text-center">
+              <FadeIn inView={false} className="flex flex-col items-center gap-4 surface rounded-2xl px-6 py-20 text-center">
                 <p className="max-w-sm text-body text-ink-black leading-body tracking-body">
                   No saved stays yet. Tap the heart on any listing to save it here.
                 </p>

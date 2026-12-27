@@ -1,31 +1,57 @@
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { MapPin } from "lucide-react"
+"use client"
 
+import Link from "next/link"
+import { useSearchParams } from "next/navigation"
+import { Button } from "@/components/ui/button"
+import { searchCities } from "@/lib/mock-data"
+
+const ELSEWHERE = ["New Delhi", "Noida"]
+
+/** Says why nothing came back, then offers the one step that fixes it. */
 export function EmptyState({ city }: { city?: string }) {
-  const isOtherCity = city && !city.toLowerCase().includes("gurugram")
+  const params = useSearchParams()
+  const outside =
+    city && (ELSEWHERE.includes(city) || !searchCities.includes(city))
+  const narrowed = [...params.keys()].some(
+    (key) => !["city", "sort"].includes(key)
+  )
+
+  const [title, text, href, action] = outside
+    ? [
+        `No homes in ${city} yet`,
+        "Every home on Kiphaus is in Gurugram for now.",
+        "/s?city=Gurugram",
+        "See homes in Gurugram",
+      ]
+    : narrowed
+      ? [
+          "Nothing fits all of that",
+          "Try other dates, or take the filters off and start again.",
+          `/s?city=${encodeURIComponent(city ?? "Gurugram")}`,
+          "Clear dates and filters",
+        ]
+      : [
+          `No homes in ${city ?? "Gurugram"} yet`,
+          "New ones appear here once their host finishes the first checks.",
+          "/s?city=Gurugram",
+          "See homes in Gurugram",
+        ]
 
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border px-6 py-16 text-center bg-card/50">
-      <div className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <MapPin className="size-6" />
-      </div>
-      <h3 className="text-lg font-bold text-foreground">
-        {isOtherCity ? `Kiphaus is currently live in Gurugram` : `No homestays found`}
-      </h3>
-      <p className="max-w-md text-sm text-muted-foreground leading-relaxed">
-        {isOtherCity
-          ? `For our Phase 1 launch, Kiphaus is exclusively serving verified homestays in Gurugram. We're expanding to ${city} soon!`
-          : `No homestays matched your selected criteria${city ? ` in ${city}` : ""}. Try adjusting your filters or check out all verified Gurugram stays.`}
+    <div className="flex min-h-[52vh] flex-col items-start justify-center">
+      <h1 className="font-perfectly-nineties-regular text-[clamp(36px,4.3vw,64px)] leading-[1.04] tracking-[-0.02em] text-balance">
+        {title}
+      </h1>
+      <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-muted-foreground">
+        {text}
       </p>
-      <div className="mt-2">
-        <Link
-          href="/s?city=Gurugram"
-          className="inline-flex items-center justify-center rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
-        >
-          Explore Gurugram Stays
-        </Link>
-      </div>
+      <Button
+        className="mt-8 h-12 px-7 text-[16px] font-semibold"
+        render={<Link href={href} />}
+        nativeButton={false}
+      >
+        {action}
+      </Button>
     </div>
   )
 }

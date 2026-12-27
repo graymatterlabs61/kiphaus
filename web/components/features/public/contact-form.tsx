@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 
 const fieldClass =
-  "rounded-full h-[50px] px-5 bg-transparent border-border hover:border-graphite/50 transition-colors text-body"
+  "h-[50px] rounded-[14px] border-input bg-card px-4 text-body transition-colors hover:border-graphite/50"
 const labelClass = "text-body-sm font-medium text-graphite tracking-body-sm"
 
 export function ContactForm() {
@@ -31,7 +31,7 @@ export function ContactForm() {
           name="message"
           required
           rows={5}
-          className="rounded-2xl border-border bg-transparent px-5 py-4 text-body hover:border-graphite/50 transition-colors"
+          className="rounded-[14px] border-input bg-card px-4 py-3.5 text-body transition-colors hover:border-graphite/50"
         />
       </div>
       <Button type="submit" className="rounded-full h-[50px] px-8 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">

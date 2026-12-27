@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import dynamic from "next/dynamic"
 import Image from "next/image"
 import { ImagePlus, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -14,7 +15,6 @@ import { AuthError } from "@/lib/auth"
 import {
   HOST_CANCELLATION_POLICIES,
   HOST_PROPERTY_TYPES,
-  createProperty,
   deletePropertyPhoto,
   fetchAmenities,
   updateProperty,
@@ -24,39 +24,13 @@ import {
   type PropertyPhoto,
 } from "@/lib/api"
 
+const PinMap = dynamic(() => import("./pin-map"), { ssr: false })
+
 const fieldClass =
-  "rounded-full h-[50px] px-5 bg-transparent border-border hover:border-graphite/50 transition-colors text-body"
+  "h-[50px] rounded-[14px] border-input bg-card px-4 text-body transition-colors hover:border-graphite/50"
 const labelClass = "text-body-sm font-medium text-graphite tracking-body-sm"
 
-export const EMPTY_PROPERTY_DRAFT: PropertyDraft = {
-  title: "",
-  description: "",
-  propertyType: "apartment",
-  addressLine1: "",
-  addressLine2: "",
-  city: "",
-  state: "",
-  country: "India",
-  postalCode: "",
-  maxGuests: 1,
-  bedrooms: 1,
-  beds: 1,
-  bathrooms: 1,
-  pricePerNight: 0,
-  cleaningFee: 0,
-  minNights: 1,
-  maxNights: 365,
-  checkInTime: "15:00",
-  checkOutTime: "11:00",
-  houseRules: "",
-  allowsPets: false,
-  allowsSmoking: false,
-  allowsParties: false,
-  cancellationPolicy: "moderate",
-  amenityIds: [],
-}
-
-function firstError(err: unknown): string {
+export function firstError(err: unknown): string {
   if (err instanceof AuthError) {
     const fieldError = err.errors && Object.values(err.errors)[0]?.[0]
     return fieldError ?? err.message
@@ -67,20 +41,15 @@ function firstError(err: unknown): string {
 export function PropertyForm({
   propertyId,
   initial,
-  initialPhotos = [],
-  submitLabel,
-  onSaved,
+  initialPhotos,
 }: {
-  propertyId?: string
-  initial?: PropertyDraft
-  initialPhotos?: PropertyPhoto[]
-  submitLabel: string
-  onSaved?: (id: string) => void
+  propertyId: string
+  initial: PropertyDraft
+  initialPhotos: PropertyPhoto[]
 }) {
-  const [draft, setDraft] = useState<PropertyDraft>(initial ?? EMPTY_PROPERTY_DRAFT)
+  const [draft, setDraft] = useState<PropertyDraft>(initial)
   const [amenities, setAmenities] = useState<Amenity[]>([])
   const [photos, setPhotos] = useState<PropertyPhoto[]>(initialPhotos)
-  const [savedId, setSavedId] = useState<string | undefined>(propertyId)
   const [isSaving, setIsSaving] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -106,16 +75,8 @@ export function PropertyForm({
     setError(null)
     setSaved(false)
     try {
-      if (savedId) {
-        await updateProperty(savedId, draft)
-        setSaved(true)
-        onSaved?.(savedId)
-      } else {
-        const { id } = await createProperty(draft)
-        setSavedId(id)
-        setSaved(true)
-        onSaved?.(id)
-      }
+      await updateProperty(propertyId, draft)
+      setSaved(true)
     } catch (err) {
       setError(firstError(err))
     } finally {
@@ -135,11 +96,11 @@ export function PropertyForm({
   async function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     e.target.value = ""
-    if (!file || !savedId) return
+    if (!file) return
     setIsUploading(true)
     setError(null)
     try {
-      const photo = await uploadPropertyPhoto(savedId, file)
+      const photo = await uploadPropertyPhoto(propertyId, file)
       setPhotos((p) => [...p, photo])
     } catch (err) {
       setError(firstError(err))
@@ -168,7 +129,7 @@ export function PropertyForm({
               value={draft.description}
               onChange={(e) => set("description", e.target.value)}
               placeholder="What makes this stay worth booking?"
-              className="rounded-2xl border-border bg-transparent px-5 py-4 text-body hover:border-graphite/50 transition-colors"
+              className="rounded-[14px] border-input bg-card px-4 py-3.5 text-body transition-colors hover:border-graphite/50"
             />
           </div>
 
@@ -214,6 +175,15 @@ export function PropertyForm({
             <Label htmlFor="postal" className={labelClass}>Postal code</Label>
             <Input id="postal" value={draft.postalCode} onChange={(e) => set("postalCode", e.target.value)} className={fieldClass} />
           </div>
+          <div className="min-h-[375px] sm:col-span-2">
+            <p className={labelClass}>Where it is on the map</p>
+            <p className="mt-1 mb-3 text-body-sm text-smoke tracking-body-sm">
+              {draft.lat === null
+                ? "There’s no pin yet, so guests can’t find this home on the search map."
+                : "On the site, guests see the area and not the exact spot."}
+            </p>
+            <PinMap lat={draft.lat} lng={draft.lng} onChange={(lat, lng) => setDraft((d) => ({ ...d, lat, lng }))} />
+          </div>
         </div>
       </section>
 
@@ -246,7 +216,7 @@ export function PropertyForm({
       <section aria-labelledby="photos">
         <h2 id="photos" className="text-heading-sm font-semibold text-ink-black leading-heading-sm">Photos</h2>
         <p className="mt-1 text-body-sm text-smoke tracking-body-sm">
-          {savedId ? "Add at least 5 photos." : "Save the listing first, then add photos."}
+          Five or more is best. A listing needs at least one before you can publish it.
         </p>
         {photos.length > 0 && (
           <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
@@ -257,7 +227,7 @@ export function PropertyForm({
                   type="button"
                   aria-label="Remove photo"
                   onClick={() => handlePhotoDelete(photo.id)}
-                  className="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                  className="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-black/60 text-white transition-opacity focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -266,13 +236,11 @@ export function PropertyForm({
           </div>
         )}
         <label
-          className={`mt-5 flex w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-16 text-smoke transition-colors ${
-            savedId ? "cursor-pointer hover:border-graphite/50" : "cursor-not-allowed opacity-50"
-          }`}
+          className="mt-5 flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-foreground/30 bg-card/60 py-16 text-smoke transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 hover:border-graphite/50"
         >
           <ImagePlus className="size-6" aria-hidden="true" />
           <span className="text-body-sm font-medium tracking-body-sm">{isUploading ? "Uploading…" : "Add photo"}</span>
-          <input type="file" accept="image/*" className="sr-only" disabled={!savedId || isUploading} onChange={handlePhotoSelect} />
+          <input type="file" accept="image/*" className="sr-only" disabled={isUploading} onChange={handlePhotoSelect} />
         </label>
       </section>
 
@@ -299,7 +267,7 @@ export function PropertyForm({
             value={draft.houseRules}
             onChange={(e) => set("houseRules", e.target.value)}
             placeholder={"Check-in after 1:00 PM, check-out before 11:00 AM\nNo smoking indoors"}
-            className="rounded-2xl border-border bg-transparent px-5 py-4 text-body hover:border-graphite/50 transition-colors"
+            className="rounded-[14px] border-input bg-card px-4 py-3.5 text-body transition-colors hover:border-graphite/50"
           />
         </div>
         <div className="mt-4 flex flex-wrap gap-6">
@@ -369,7 +337,7 @@ export function PropertyForm({
           disabled={isSaving}
           onClick={handleSubmit}
         >
-          {isSaving ? "Saving…" : submitLabel}
+          {isSaving ? "Saving…" : "Save changes"}
         </Button>
       </div>
     </div>

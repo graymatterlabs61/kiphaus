@@ -12,7 +12,8 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto flex h-[calc(100svh-5rem)] max-w-7xl overflow-hidden">
+      <main className="gutter h-[calc(100svh-74px)] bg-[linear-gradient(180deg,var(--peach),var(--background)_60%)] py-6">
+        <div className="surface flex h-full overflow-hidden rounded-[18px]">
         <aside
           className={cn(
             "w-full shrink-0 flex-col border-r border-border md:flex md:max-w-sm",
@@ -24,6 +25,7 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
         <section className={cn("min-w-0 flex-1 flex-col", isThreadView ? "flex" : "hidden md:flex")}>
           {children}
         </section>
+        </div>
       </main>
     </>
   )

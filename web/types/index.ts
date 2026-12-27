@@ -1,6 +1,12 @@
 export type VerificationLevel = 1 | 2 | 3 | 4
 
-export type PropertyType = "Homestay" | "Villa" | "Farm Stay" | "Heritage Home"
+export const PROPERTY_TYPES = [
+  "Homestay",
+  "Villa",
+  "Farm Stay",
+  "Heritage Home",
+] as const
+export type PropertyType = (typeof PROPERTY_TYPES)[number]
 
 export type HostBadge = "Top Rated Host" | "Super Responsive Host" | null
 
@@ -96,6 +102,13 @@ export type SearchParams = {
   guests?: number
   priceMin?: number
   priceMax?: number
+  /** Local "yyyy-MM-dd"; homes booked or blocked in between are left out. */
+  checkIn?: string
+  checkOut?: string
+  bedrooms?: number
+  beds?: number
+  bathrooms?: number
+  pets?: boolean
   verification?: VerificationLevel
   sort?: "relevance" | "price-asc" | "price-desc" | "rating" | "verified"
 }

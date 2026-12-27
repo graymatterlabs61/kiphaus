@@ -6,7 +6,7 @@ export default async function HostConversationPage({ params }: { params: Promise
   return (
     <HostShell>
       <h1 className="font-perfectly-nineties-regular text-heading text-ink-black leading-heading">Messages</h1>
-      <div className="mt-6">
+      <div className="surface mt-6 h-[calc(100svh-340px)] min-h-[420px] overflow-hidden rounded-[18px]">
         <ConversationThread conversationId={id} backHref="/host/messages" />
       </div>
     </HostShell>

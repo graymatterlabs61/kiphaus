@@ -1,27 +1,18 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { parseISO } from "date-fns"
 import type { DateRange } from "react-day-picker"
 import { Minus, Plus } from "lucide-react"
 import { Calendar } from "@/components/ui/calendar"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { AuthError } from "@/lib/auth"
-import { useAuth } from "@/hooks"
+import { getStay, setStay, toDateParam, useAuth } from "@/hooks"
 import { fetchPricePreview, createBooking, type PricePreview } from "@/lib/api"
 import { buildWhatsAppLink } from "@/lib/whatsapp"
 import { WhatsAppGateModal } from "./whatsapp-gate-modal"
 import type { Property } from "@/types"
-
-// Date.toISOString() converts to UTC first — in any timezone ahead of UTC (IST
-// included) that silently shifts a locally-picked date back a day. Use local
-// getters instead so the date sent to the backend matches what was clicked.
-function toISODate(d: Date) {
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, "0")
-  const day = String(d.getDate()).padStart(2, "0")
-  return `${year}-${month}-${day}`
-}
 
 function firstError(err: unknown): string {
   if (err instanceof AuthError) {
@@ -34,6 +25,7 @@ function firstError(err: unknown): string {
 export function BookingConfirmCard({ property }: { property: Property }) {
   const { user } = useAuth()
   const [range, setRange] = useState<DateRange | undefined>()
+  const [month, setMonth] = useState<Date>()
   const [guests, setGuests] = useState(1)
   const [preview, setPreview] = useState<PricePreview | null>(null)
   const [isPricing, setIsPricing] = useState(false)
@@ -49,8 +41,8 @@ export function BookingConfirmCard({ property }: { property: Property }) {
     try {
       const result = await fetchPricePreview({
         propertyId: property.id,
-        checkIn: toISODate(nextRange.from),
-        checkOut: toISODate(nextRange.to),
+        checkIn: toDateParam(nextRange.from),
+        checkOut: toDateParam(nextRange.to),
         guests: nextGuests,
       })
       setPreview(result)
@@ -61,8 +53,29 @@ export function BookingConfirmCard({ property }: { property: Property }) {
     }
   }
 
+  // Start from the dates and guests picked in the hero search or on the listing.
+  // Only once signed in: that is when this form and the price preview exist.
+  useEffect(() => {
+    if (!user) return
+    const stay = getStay()
+    const party = Math.min(Math.max(stay.adults + stay.children, 1), property.guests)
+    const dates = stay.checkIn
+      ? { from: parseISO(stay.checkIn), to: stay.checkOut ? parseISO(stay.checkOut) : undefined }
+      : undefined
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time hydration from sessionStorage
+    setGuests(party)
+    setRange(dates)
+    setMonth(dates?.from)
+    refreshPreview(dates, party)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per sign-in, not per render
+  }, [user, property.id])
+
   function handleRangeChange(next: DateRange | undefined) {
     setRange(next)
+    setStay({
+      checkIn: next?.from && toDateParam(next.from),
+      checkOut: next?.to && toDateParam(next.to),
+    })
     refreshPreview(next, guests)
   }
 
@@ -78,13 +91,13 @@ export function BookingConfirmCard({ property }: { property: Property }) {
     try {
       await createBooking({
         propertyId: property.id,
-        checkIn: toISODate(range.from),
-        checkOut: toISODate(range.to),
+        checkIn: toDateParam(range.from),
+        checkOut: toDateParam(range.to),
         guests,
       })
       const link = buildWhatsAppLink(property, {
-        checkin: toISODate(range.from),
-        checkout: toISODate(range.to),
+        checkin: toDateParam(range.from),
+        checkout: toDateParam(range.to),
         guests,
       })
       window.open(link, "_blank", "noopener,noreferrer")
@@ -113,14 +126,17 @@ export function BookingConfirmCard({ property }: { property: Property }) {
 
   return (
     <div>
-      <div className="rounded-2xl border border-border p-3">
+      <div className="rounded-[14px] bg-muted/60 px-2 py-4">
         <Calendar
           mode="range"
           numberOfMonths={1}
+          month={month}
+          onMonthChange={setMonth}
+          weekStartsOn={1}
           selected={range}
           onSelect={handleRangeChange}
           disabled={{ before: new Date() }}
-          className="mx-auto"
+          className="mx-auto w-fit bg-transparent p-0 [--cell-size:34px]"
         />
       </div>
 
@@ -180,8 +196,8 @@ export function BookingConfirmCard({ property }: { property: Property }) {
       {error && <p className="mt-3 text-body-sm text-destructive tracking-body-sm">{error}</p>}
 
       {confirmed ? (
-        <p className="mt-6 rounded-2xl bg-ash-mist p-4 text-body-sm text-ink-black tracking-body-sm">
-          Request sent — continue on WhatsApp to confirm with {property.hostName}.
+        <p className="mt-6 rounded-[14px] bg-[#1f7a4d] p-4 text-body-sm font-medium text-white tracking-body-sm">
+          Requested ✓ Continue on WhatsApp to confirm with {property.hostName}.
         </p>
       ) : (
         <Button

@@ -19,20 +19,19 @@ export default function BlogPage() {
   return (
     <>
       <SiteHeader />
-      <main>
+      <main className="relative isolate">
         <PageHero
-          eyebrow="Kiphaus Journal"
           title="Notes on trust, pricing, and travel"
           description="How verification works, why we route every conversation to WhatsApp, and guides to the stays we'd actually book ourselves."
         />
 
-        <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 lg:px-8">
+        <section className="gutter pb-24">
           {featured && (
-            <FadeIn inView={false} className="mb-14">
-              <BlogCard post={featured} priority />
+            <FadeIn inView={false} className="mb-[clamp(56px,7vw,104px)]">
+              <BlogCard post={featured} featured />
             </FadeIn>
           )}
-          <StaggerList className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <StaggerList className="grid grid-cols-1 gap-x-[clamp(20px,4vw,60px)] gap-y-[clamp(48px,5.4vw,80px)] min-[641px]:grid-cols-2">
             {rest.map((post) => (
               <StaggerItem key={post.slug}>
                 <BlogCard post={post} />

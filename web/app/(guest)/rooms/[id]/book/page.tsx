@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ChevronLeft } from "lucide-react"
 import { SiteHeader } from "@/components/layout/header"
 import { SiteFooter } from "@/components/layout/footer"
+import { SkyBand } from "@/components/shared/sky-band"
 import { FadeIn } from "@/components/motion/fade-in"
 import { TrustBadgeRow } from "@/components/features/guest/trust-badge-row"
 import { BookingConfirmCard } from "@/components/features/guest/booking-confirm-card"
@@ -18,7 +19,8 @@ export default async function BookPropertyPage({ params }: { params: Promise<{ i
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 pt-6 pb-24 sm:px-6 lg:px-8">
+      <main className="gutter relative isolate pt-8 pb-24">
+        <SkyBand />
         <Link
           href={`/rooms/${property.id}`}
           className="inline-flex items-center gap-1 text-body-sm font-semibold text-graphite tracking-body-sm hover:text-ink-black"
@@ -27,18 +29,18 @@ export default async function BookPropertyPage({ params }: { params: Promise<{ i
           Back to listing
         </Link>
 
-        <h1 className="mt-4 font-perfectly-nineties-regular text-heading text-ink-black leading-heading">
+        <h1 className="mt-5 font-perfectly-nineties-regular text-[clamp(32px,3.6vw,52px)] leading-[1.08] text-foreground">
           Confirm your request
         </h1>
-        <p className="mt-2 text-body text-smoke leading-body tracking-body">
+        <p className="mt-4 max-w-[64ch] text-[16px] leading-relaxed text-muted-foreground">
           Kiphaus doesn&rsquo;t take payment in-app. You&rsquo;ll confirm dates and pay {property.hostName}{" "}
           directly once they reply on WhatsApp — the total below is exactly what you&rsquo;ll be asked for, no
           surprise fees.
         </p>
 
-        <FadeIn inView={false} className="mt-10 grid gap-10 md:grid-cols-[1fr_360px]">
+        <FadeIn inView={false} className="mt-10 grid grid-cols-[minmax(0,1fr)] items-start gap-x-[clamp(28px,4vw,60px)] gap-y-10 min-[801px]:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]">
           <div className="space-y-8">
-            <div className="flex gap-4 rounded-2xl border border-border p-4">
+            <div className="flex gap-4 surface rounded-2xl p-4">
               <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-muted">
                 {property.images[0] && (
                   <Image src={property.images[0]} alt={property.title} fill className="object-cover" sizes="96px" />
@@ -71,7 +73,7 @@ export default async function BookPropertyPage({ params }: { params: Promise<{ i
           </div>
 
           <aside className="relative">
-            <div className="sticky top-28 rounded-2xl border border-border p-6">
+            <div className="sticky top-28 surface rounded-2xl p-6">
               <h2 className="text-heading-sm font-semibold text-ink-black leading-heading-sm">Price details</h2>
               <div className="mt-5">
                 <BookingConfirmCard property={property} />

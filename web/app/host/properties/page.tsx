@@ -54,7 +54,7 @@ export default function HostPropertiesPage() {
     <HostShell>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-perfectly-nineties-regular text-heading text-ink-black leading-heading">Properties</h1>
+          <h1 className="font-perfectly-nineties-regular text-[clamp(36px,4.3vw,64px)] leading-[1.04] tracking-[-0.02em]">Properties</h1>
           {listings && (
             <p className="mt-2 text-body-sm text-smoke tracking-body-sm">
               {listings.length} {listings.length === 1 ? "listing" : "listings"}
@@ -77,7 +77,7 @@ export default function HostPropertiesPage() {
         {!listings ? (
           <p className="text-body-sm text-smoke tracking-body-sm">Loading…</p>
         ) : listings.length === 0 ? (
-          <FadeIn inView={false} className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border px-6 py-20 text-center">
+          <FadeIn inView={false} className="flex flex-col items-center gap-4 surface rounded-2xl px-6 py-20 text-center">
             <p className="max-w-sm text-body text-ink-black leading-body tracking-body">
               You haven&rsquo;t listed a property yet. Add your first one to start getting verified.
             </p>

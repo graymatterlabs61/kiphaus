@@ -1,10 +1,11 @@
 import type { Metadata } from "next"
-import { IndianRupee, MessageCircle, ShieldCheck } from "lucide-react"
 import { SiteHeader } from "@/components/layout/header"
 import { SiteFooter } from "@/components/layout/footer"
-import { PageHero } from "@/components/features/public/page-hero"
+import { SkyBand } from "@/components/shared/sky-band"
+import { StatementRows } from "@/components/features/public/statement-rows"
 import { VerificationLevels } from "@/components/features/public/verification-levels"
 import { CtaBanner } from "@/components/features/public/cta-banner"
+import { CommissionCalculator } from "@/components/features/host/commission-calculator"
 import { SubscriptionPlanCard } from "@/components/features/host/subscription-plan-card"
 import { SUBSCRIPTION_PLANS } from "@/lib/subscription-plans"
 
@@ -26,17 +27,14 @@ export const metadata: Metadata = {
 
 const VALUE_PROPS = [
   {
-    icon: IndianRupee,
     title: "Zero commission",
     description: "Pay one flat annual subscription — keep everything a guest pays you, direct bookings included.",
   },
   {
-    icon: MessageCircle,
     title: "WhatsApp-native",
     description: "Guest inquiries land straight in your WhatsApp — no platform inbox to check separately.",
   },
   {
-    icon: ShieldCheck,
     title: "Verification does the selling",
     description: "Get verified once and your listing carries that trust into every search result and share.",
   },
@@ -46,54 +44,49 @@ export default function HostLandingPage() {
   return (
     <>
       <SiteHeader />
-      <main>
-        <PageHero
-          eyebrow="Kiphaus your home"
-          title="Host on a platform that's on your side"
-          description="No per-booking commission, no opaque ranking algorithm, no gatekeeping between you and your guest. List once, get verified, keep what you earn."
-        >
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a
-              href="/host/onboarding"
-              className="inline-flex h-[50px] w-full items-center justify-center rounded-full bg-primary px-8 text-body font-semibold text-primary-foreground hover:bg-primary/90 sm:w-auto"
-            >
-              Get started
-            </a>
-            <a
-              href="#pricing"
-              className="inline-flex h-[50px] w-full items-center justify-center rounded-full border border-border px-8 text-body font-semibold text-graphite hover:bg-ash-mist sm:w-auto"
-            >
-              See pricing
-            </a>
-          </div>
-        </PageHero>
-
-        <section className="border-y border-border bg-ash-mist py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-8 sm:grid-cols-3">
-              {VALUE_PROPS.map(({ icon: Icon, title, description }) => (
-                <div key={title}>
-                  <Icon className="size-6 text-primary" aria-hidden="true" />
-                  <h3 className="mt-4 font-semibold text-ink-black">{title}</h3>
-                  <p className="mt-2 text-body-sm text-smoke tracking-body-sm">{description}</p>
-                </div>
-              ))}
+      <main className="relative isolate">
+        <section className="gutter grid items-center gap-x-[clamp(36px,6vw,110px)] gap-y-12 pt-[clamp(44px,5vw,84px)] pb-[clamp(72px,8vw,128px)] min-[1001px]:grid-cols-[1.15fr_1fr]">
+          <SkyBand />
+          <div>
+            <h1 className="max-w-[13ch] font-perfectly-nineties-regular text-[clamp(42px,5.6vw,88px)] leading-none tracking-[-0.025em] text-balance">
+              Host on a platform that&rsquo;s on your side
+            </h1>
+            <p className="mt-7 max-w-[46ch] text-[17px] leading-relaxed text-muted-foreground">
+              No per-booking commission, no opaque ranking algorithm, no gatekeeping between you and your guest.
+              List once, get verified, keep what you earn.
+            </p>
+            <div className="mt-9 flex flex-col gap-3 min-[480px]:flex-row">
+              <a
+                href="/host/onboarding"
+                className="inline-flex h-[50px] items-center justify-center rounded-full bg-primary px-8 text-body font-semibold text-primary-foreground hover:bg-primary/90"
+              >
+                Get started
+              </a>
+              <a
+                href="#pricing"
+                className="inline-flex h-[50px] items-center justify-center rounded-full border-[1.4px] border-foreground px-8 text-body font-semibold transition-colors duration-300 hover:bg-foreground hover:text-background"
+              >
+                See pricing
+              </a>
             </div>
           </div>
+          <CommissionCalculator yearlyFee={SUBSCRIPTION_PLANS[0].price} />
         </section>
+
+        <StatementRows items={VALUE_PROPS} />
 
         <VerificationLevels />
 
-        <section id="pricing" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-xl text-center">
-            <h2 className="font-perfectly-nineties-regular text-heading text-ink-black leading-heading">
+        <section id="pricing" className="gutter grid scroll-mt-24 items-start gap-x-[clamp(28px,5vw,80px)] gap-y-10 pt-[clamp(80px,10vw,152px)] min-[1001px]:grid-cols-[1fr_1.6fr]">
+          <div>
+            <h2 className="font-perfectly-nineties-regular text-[clamp(32px,3.7vw,56px)] leading-[1.04] tracking-[-0.02em] text-balance">
               One flat price, no surprises
             </h2>
-            <p className="mt-4 text-body text-smoke leading-body tracking-body">
+            <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground">
               An annual subscription instead of a per-booking cut — the more you host, the more it pays off.
             </p>
           </div>
-          <div className="mx-auto mt-12 grid max-w-3xl gap-6 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2">
             {SUBSCRIPTION_PLANS.map((plan) => (
               <SubscriptionPlanCard key={plan.id} plan={plan} />
             ))}

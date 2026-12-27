@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 
+/** Closing line of a page: one large statement, then what to do about it. */
 export function CtaBanner({
   title,
   description,
@@ -12,30 +13,36 @@ export function CtaBanner({
   description: string
   primaryHref: string
   primaryLabel: string
-  secondaryHref: string
-  secondaryLabel: string
+  secondaryHref?: string
+  secondaryLabel?: string
 }) {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <div className="rounded-3xl bg-ink-black px-8 py-14 text-center sm:px-16">
-        <h2 className="font-perfectly-nineties-regular text-heading text-white leading-heading">{title}</h2>
-        <p className="mx-auto mt-4 max-w-xl text-body text-white/70 leading-body tracking-body">{description}</p>
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+    <section className="gutter flex flex-wrap items-end justify-between gap-x-16 gap-y-9 py-[clamp(88px,11vw,168px)]">
+      <h2 className="max-w-[15ch] font-perfectly-nineties-regular text-[clamp(38px,5vw,74px)] leading-[1.02] tracking-[-0.02em] text-balance">
+        {title}
+      </h2>
+      <div className="w-full max-w-[430px]">
+        <p className="text-[17px] leading-relaxed text-muted-foreground">
+          {description}
+        </p>
+        <div className="mt-7 flex flex-col gap-3 min-[480px]:flex-row">
           <Button
-            className="rounded-full h-[50px] w-full px-8 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold sm:w-auto"
+            className="h-[50px] px-8 text-[16px] font-semibold"
             render={<a href={primaryHref} />}
             nativeButton={false}
           >
             {primaryLabel}
           </Button>
-          <Button
-            variant="outline"
-            className="rounded-full h-[50px] w-full border-white/30 bg-transparent px-8 font-semibold text-white hover:bg-white/10 sm:w-auto"
-            render={<a href={secondaryHref} />}
-            nativeButton={false}
-          >
-            {secondaryLabel}
-          </Button>
+          {secondaryHref && (
+            <Button
+              variant="outline"
+              className="h-[50px] border-foreground px-8 text-[16px] font-semibold"
+              render={<a href={secondaryHref} />}
+              nativeButton={false}
+            >
+              {secondaryLabel}
+            </Button>
+          )}
         </div>
       </div>
     </section>

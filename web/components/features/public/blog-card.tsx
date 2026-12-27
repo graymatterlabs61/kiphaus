@@ -1,33 +1,75 @@
 import Image from "next/image"
 import Link from "next/link"
 import type { BlogPost } from "@/lib/mock-data"
+import { cn } from "@/lib/utils"
 
 function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+  return new Date(value).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  })
 }
 
-export function BlogCard({ post, priority }: { post: BlogPost; priority?: boolean }) {
+/** `featured` is the lead story: a full-width photo with the text split under it. */
+export function BlogCard({
+  post,
+  featured,
+}: {
+  post: BlogPost
+  featured?: boolean
+}) {
   return (
-    <Link href={`/blog/${post.slug}`} className="group flex flex-col gap-3">
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-muted">
+    <Link
+      href={`/blog/${post.slug}`}
+      className={cn(
+        "group grid content-start gap-5",
+        featured && "gap-7"
+      )}
+    >
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-[10px] bg-muted",
+          featured ? "aspect-[4/3] min-[641px]:aspect-[2.1/1]" : "aspect-[3/2]"
+        )}
+      >
         <Image
           src={post.image}
-          alt={post.title}
+          alt=""
           fill
-          priority={priority}
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
-          sizes="(min-width: 1024px) 30vw, 90vw"
+          preload={featured}
+          className="object-cover transition-transform duration-[1.2s] ease-reveal group-hover:scale-[1.05]"
+          sizes={
+            featured
+              ? "92vw"
+              : "(min-width: 641px) 42vw, 92vw"
+          }
         />
       </div>
-      <div>
-        <p className="text-body-sm font-semibold uppercase tracking-[0.06em] text-primary">{post.category}</p>
-        <h3 className="mt-1 text-heading-sm font-semibold text-ink-black leading-heading-sm group-hover:underline">
+      <div
+        className={cn(
+          featured &&
+            "grid items-end gap-x-[clamp(28px,5vw,80px)] gap-y-4 min-[801px]:grid-cols-[1.35fr_1fr]"
+        )}
+      >
+        <h2
+          className={cn(
+            "font-perfectly-nineties-regular text-balance underline-offset-4 group-hover:underline",
+            featured
+              ? "text-[clamp(32px,4.3vw,64px)] leading-[1.04] tracking-[-0.02em]"
+              : "text-[clamp(24px,2.3vw,33px)] leading-[1.14]"
+          )}
+        >
           {post.title}
-        </h3>
-        <p className="mt-2 text-body-sm text-smoke tracking-body-sm">{post.excerpt}</p>
-        <p className="mt-3 text-body-sm text-smoke tracking-body-sm">
-          {formatDate(post.publishedAt)} · {post.readMinutes} min read
-        </p>
+        </h2>
+        <div className={cn(!featured && "mt-3")}>
+          <p className="max-w-[54ch] text-[16px] leading-relaxed text-muted-foreground">
+            {post.excerpt}
+          </p>
+          <p className="mt-3 text-[14px] text-muted-foreground">
+            {formatDate(post.publishedAt)}, {post.readMinutes} min read
+          </p>
+        </div>
       </div>
     </Link>
   )

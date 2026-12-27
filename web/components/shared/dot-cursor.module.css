@@ -1,0 +1,42 @@
+.dot {
+  --size: 26px;
+  --ring: 5px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border: 0 solid rgba(20, 16, 18, 0.9);
+  border-radius: 50%;
+  background: rgba(72, 62, 68, 0.55);
+  /* not opacity: a box parked above the page top breaks Next's scroll reset */
+  display: none;
+  pointer-events: none;
+  transition-property: width, height, margin, background-color, border-width;
+  transition-duration: 0.25s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dot[data-on] {
+  display: block;
+}
+.dot[data-hover] {
+  --size: 38px;
+  background: rgba(72, 62, 68, 0.35);
+}
+.dot[data-down] {
+  --size: 44px;
+  border-width: var(--ring);
+  background: transparent;
+}
+.dot[data-rec] {
+  --size: 50px;
+  --ring: 7px;
+}
+.dot[data-rec][data-hover] {
+  --size: 58px;
+}
+.dot[data-rec][data-down] {
+  --size: 62px;
+}

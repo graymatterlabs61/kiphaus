@@ -1,11 +1,13 @@
 import type { Metadata } from "next"
-import { MessageCircle, ShieldCheck, ReceiptIndianRupee } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
 import { SiteHeader } from "@/components/layout/header"
 import { SiteFooter } from "@/components/layout/footer"
 import { PageHero } from "@/components/features/public/page-hero"
 import { VerificationLevels } from "@/components/features/public/verification-levels"
 import { CtaBanner } from "@/components/features/public/cta-banner"
-import { StaggerList, StaggerItem } from "@/components/motion/stagger-list"
+import { StatementRows } from "@/components/features/public/statement-rows"
+import { fetchProperties } from "@/lib/api"
 
 export const metadata: Metadata = {
   title: "About: India's Verified Stay Marketplace",
@@ -15,38 +17,68 @@ export const metadata: Metadata = {
 
 const PRINCIPLES = [
   {
-    icon: ShieldCheck,
     title: "Verification is the hero",
     description:
       "Trust badges and verification level carry as much visual weight as the photos — never buried in fine print.",
   },
   {
-    icon: MessageCircle,
     title: "Direct-to-host, always",
     description:
       "Every conversation happens on WhatsApp with the real host — never a faceless platform inbox standing in between.",
   },
   {
-    icon: ReceiptIndianRupee,
     title: "Transparent pricing everywhere",
     description:
       "The price shown at search is the price at booking. No fee reveal, no surprise total at the last step.",
   },
 ]
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const homes = (await fetchProperties({ city: "Gurugram", sort: "rating" }))
+    .filter((home) => home.image)
+    .slice(0, 3)
+
   return (
     <>
       <SiteHeader />
-      <main>
+      <main className="relative isolate">
         <PageHero
-          eyebrow="About Kiphaus"
           title="A marketplace built to be trusted with a deposit"
           description="Kiphaus is India's verified marketplace for homestays, villas, and unique stays — replacing the commission-heavy, trust-poor OTA model with direct host-to-guest bookings and pricing you can actually trust."
         />
 
-        <section className="mx-auto max-w-3xl px-4 pb-16 sm:px-6 lg:px-8">
-          <div className="space-y-5 text-body text-ink-black leading-body tracking-body">
+        {homes.length === 3 && (
+          <section aria-label="Homes on Kiphaus" className="gutter">
+            <ul className="grid grid-cols-2 gap-x-[clamp(12px,1.6vw,24px)] gap-y-7 min-[801px]:grid-cols-[1.55fr_1fr_1fr]">
+              {homes.map((home, index) => (
+                <li key={home.id} className={index === 0 ? "max-[800px]:col-span-2" : undefined}>
+                  <Link href={`/rooms/${home.id}`} className="group block">
+                    <div className="relative h-[clamp(200px,31vw,500px)] overflow-hidden rounded-[10px] bg-muted">
+                      <Image
+                        src={home.image!}
+                        alt=""
+                        fill
+                        preload={index === 0}
+                        sizes={index === 0 ? "(max-width: 800px) 92vw, 36vw" : "(max-width: 800px) 45vw, 23vw"}
+                        className="object-cover transition-transform duration-[1.2s] ease-reveal group-hover:scale-[1.04]"
+                      />
+                    </div>
+                    <p className="mt-3 text-[15px] font-semibold underline-offset-4 group-hover:underline">
+                      {home.title}
+                    </p>
+                    <p className="text-[14px] text-muted-foreground">{home.city}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section className="gutter py-[clamp(80px,10vw,152px)]">
+          <h2 className="max-w-[24ch] font-perfectly-nineties-regular text-[clamp(32px,4.3vw,64px)] leading-[1.06] tracking-[-0.02em] text-balance">
+            Booking a home you&rsquo;ve never seen shouldn&rsquo;t be a gamble
+          </h2>
+          <div className="mt-[clamp(32px,4vw,60px)] grid gap-x-[clamp(28px,5vw,80px)] gap-y-6 text-[17px] leading-relaxed text-muted-foreground min-[801px]:grid-cols-2">
             <p>
               Guests today are burned by hidden fees that inflate a ₹4,000 listing to ₹6,000–7,000 by checkout,
               fake listings, inconsistent quality, and last-minute cancellations. Kiphaus exists to fix that: find
@@ -60,21 +92,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="border-y border-border bg-ash-mist py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <StaggerList className="grid gap-8 sm:grid-cols-3">
-              {PRINCIPLES.map(({ icon: Icon, title, description }) => (
-                <StaggerItem key={title}>
-                  <div>
-                    <Icon className="size-6 text-primary" aria-hidden="true" />
-                    <h3 className="mt-4 font-semibold text-ink-black">{title}</h3>
-                    <p className="mt-2 text-body-sm text-smoke tracking-body-sm">{description}</p>
-                  </div>
-                </StaggerItem>
-              ))}
-            </StaggerList>
-          </div>
-        </section>
+        <StatementRows items={PRINCIPLES} />
 
         <VerificationLevels />
 

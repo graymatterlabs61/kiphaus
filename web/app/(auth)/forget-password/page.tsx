@@ -77,7 +77,7 @@ export default function ForgetPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="rounded-full h-[50px] px-5 bg-transparent border-border hover:border-graphite/50 transition-colors text-body"
+                className="h-[50px] rounded-[14px] border-input bg-card px-4 text-body transition-colors hover:border-graphite/50"
               />
             </div>
           </StaggerItem>

@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 const LeafletMap = dynamic(() => import("./leaflet-map"), {
   ssr: false,
-  loading: () => <Skeleton className="h-full w-full rounded-xl" />,
+  loading: () => <Skeleton className="h-full w-full rounded-none" />,
 })
 
 export function PropertyMap({
@@ -18,8 +18,12 @@ export function PropertyMap({
   label: string
 }) {
   return (
-    <div className="h-[480px] w-full overflow-hidden rounded-xl border border-border">
-      <LeafletMap lat={lat} lng={lng} label={label} />
+    <div
+      role="group"
+      aria-label={`Map of ${label}`}
+      className="isolate h-[480px] w-full overflow-hidden rounded-[26px]"
+    >
+      <LeafletMap lat={lat} lng={lng} />
     </div>
   )
 }

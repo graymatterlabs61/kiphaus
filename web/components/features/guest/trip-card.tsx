@@ -24,14 +24,78 @@ function formatDateRange(checkIn: string, checkOut: string) {
   return `${fmt(checkIn)} – ${fmt(checkOut)}`
 }
 
-export function TripCard({ trip }: { trip: Trip }) {
+function countdown(checkIn: string) {
+  const days = Math.ceil((new Date(checkIn).getTime() - Date.now()) / 86_400_000)
+  if (days <= 0) return "You\u2019re checked in"
+  return days === 1 ? "Tomorrow" : `In ${days} days`
+}
+
+/** `lead` is the next trip: a large photo and how long there is to wait. */
+export function TripCard({ trip, lead }: { trip: Trip; lead?: boolean }) {
   const { property } = trip
+  const place =
+    property.region && property.region !== property.city ? `${property.city}, ${property.region}` : property.city
   const whatsappHref = `https://wa.me/${property.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(
     `Hi ${property.hostName}, I'm messaging about my Kiphaus trip to ${property.title}.`
   )}`
 
+  if (lead) {
+    return (
+      <article className="surface grid overflow-hidden rounded-[26px] min-[801px]:grid-cols-[1.35fr_1fr]">
+        <Link href={`/rooms/${property.id}`} className="relative min-h-[clamp(230px,29vw,440px)] bg-muted">
+          {property.images[0] && (
+            <Image
+              src={property.images[0]}
+              alt={property.title}
+              fill
+              preload
+              className="object-cover"
+              sizes="(max-width: 800px) 92vw, 45vw"
+            />
+          )}
+        </Link>
+        <div className="flex flex-col justify-between gap-10 p-[clamp(24px,3vw,44px)]">
+          <div>
+            <p className="font-perfectly-nineties-regular text-[clamp(38px,4.3vw,64px)] leading-none tracking-[-0.02em]">
+              {countdown(trip.checkIn)}
+            </p>
+            <Link
+              href={`/rooms/${property.id}`}
+              className="mt-6 block text-[19px] font-semibold underline-offset-4 hover:underline"
+            >
+              {property.title}
+            </Link>
+            <p className="mt-1 text-[15px] text-muted-foreground">{place}</p>
+          </div>
+          <div>
+            <dl className="space-y-2.5 text-[15px]">
+              {[
+                ["Dates", formatDateRange(trip.checkIn, trip.checkOut)],
+                ["Guests", String(trip.guests)],
+                ["Total", `₹${trip.totalPaid.toLocaleString("en-IN")}`],
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4 border-t border-border pt-2.5">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="text-right font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <Button
+              className="mt-7 h-[50px] w-full text-[16px] font-semibold"
+              render={<a href={whatsappHref} target="_blank" rel="noopener noreferrer" />}
+              nativeButton={false}
+            >
+              <MessageCircle className="size-5" />
+              Message {property.hostName.split(" ")[0]}
+            </Button>
+          </div>
+        </div>
+      </article>
+    )
+  }
+
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-border p-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-4 surface rounded-2xl p-4 sm:flex-row sm:items-center">
       <Link
         href={`/rooms/${property.id}`}
         className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl bg-muted sm:w-40"
@@ -58,7 +122,7 @@ export function TripCard({ trip }: { trip: Trip }) {
           {property.title}
         </Link>
         <p className="truncate text-body-sm text-smoke tracking-body-sm">
-          {property.city}, {property.region} · {trip.guests} {trip.guests === 1 ? "guest" : "guests"}
+          {place}, {trip.guests} {trip.guests === 1 ? "guest" : "guests"}
         </p>
         {trip.status !== "cancelled" && (
           <p className="mt-1 text-body-sm font-medium text-ink-black">

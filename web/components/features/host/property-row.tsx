@@ -36,7 +36,7 @@ export function PropertyRow({
   const propertyLevelApproved = listing.verificationLevel >= 2
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-border p-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-4 surface rounded-2xl p-4 sm:flex-row sm:items-center">
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl bg-muted sm:w-32">
         {listing.coverImage ? (
           <Image src={listing.coverImage} alt={listing.title} fill className="object-cover" sizes="128px" />
@@ -50,11 +50,11 @@ export function PropertyRow({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={STATUS_VARIANT[listing.status]}>{STATUS_LABEL[listing.status]}</Badge>
-          <Badge variant="outline">{verificationLabel[listing.verificationLevel]}</Badge>
+          <Badge variant="outline">{verificationLabel[listing.verificationLevel] ?? "Not verified yet"}</Badge>
         </div>
         <p className="mt-1 truncate font-semibold text-ink-black">{listing.title}</p>
         <p className="truncate text-body-sm text-smoke tracking-body-sm">
-          {listing.city}, {listing.region} · ₹{listing.pricePerNight.toLocaleString("en-IN")}/night
+          {listing.city}, {listing.region}, ₹{listing.pricePerNight.toLocaleString("en-IN")} a night
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-4 text-body-sm text-smoke tracking-body-sm">
           <span className="flex items-center gap-1"><Star className="size-3.5" /> {listing.avgRating.toFixed(2)} ({listing.totalReviews})</span>

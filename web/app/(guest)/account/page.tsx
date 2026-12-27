@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { LogOut } from "lucide-react"
 import { SiteHeader } from "@/components/layout/header"
 import { SiteFooter } from "@/components/layout/footer"
+import { SkyBand } from "@/components/shared/sky-band"
 import { AccountNav } from "@/components/features/guest/account-nav"
 import { FadeIn } from "@/components/motion/fade-in"
 import { Button } from "@/components/ui/button"
@@ -16,7 +17,7 @@ import { useAuth } from "@/hooks"
 import { AuthError } from "@/lib/auth"
 
 const fieldClass =
-  "rounded-full h-[50px] px-5 bg-transparent border-border hover:border-graphite/50 transition-colors text-body"
+  "h-[50px] rounded-[14px] border-input bg-card px-4 text-body transition-colors hover:border-graphite/50"
 const labelClass = "text-body-sm font-medium text-graphite tracking-body-sm"
 
 export default function GuestAccountPage() {
@@ -70,8 +71,9 @@ export default function GuestAccountPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-6 lg:px-8">
-        <h1 className="font-perfectly-nineties-regular text-heading text-ink-black leading-heading">Account</h1>
+      <main className="gutter relative isolate pt-12 pb-24">
+        <SkyBand />
+        <h1 className="font-perfectly-nineties-regular text-[clamp(36px,4.3vw,64px)] leading-[1.04] tracking-[-0.02em]">Account</h1>
 
         <div className="mt-8 flex flex-col gap-10 md:flex-row">
           <AccountNav />
@@ -128,7 +130,7 @@ export default function GuestAccountPage() {
                   {passwordError && <p className="text-body-sm text-destructive tracking-body-sm sm:col-span-2">{passwordError}</p>}
                   {passwordStatus === "saved" && <p className="text-body-sm text-primary tracking-body-sm sm:col-span-2">Password updated.</p>}
                   <div className="sm:col-span-2">
-                    <Button type="submit" variant="outline" disabled={passwordStatus === "saving"} className="rounded-full h-[50px] px-8 border-border font-semibold text-graphite">
+                    <Button type="submit" variant="outline" disabled={passwordStatus === "saving"} className="rounded-full h-[50px] px-8 font-semibold">
                       {passwordStatus === "saving" ? "Updating…" : "Update password"}
                     </Button>
                   </div>
@@ -181,7 +183,7 @@ export default function GuestAccountPage() {
                 )}
                 <Button
                   variant="outline"
-                  className="mt-4 rounded-full h-[50px] px-6 border-border font-semibold text-graphite"
+                  className="mt-4 rounded-full h-[50px] px-6 font-semibold"
                   onClick={handleLogout}
                 >
                   <LogOut className="size-4" />

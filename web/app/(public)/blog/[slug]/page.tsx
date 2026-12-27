@@ -5,6 +5,8 @@ import Link from "next/link"
 import { ChevronLeft } from "lucide-react"
 import { SiteHeader } from "@/components/layout/header"
 import { SiteFooter } from "@/components/layout/footer"
+import { BlogCard } from "@/components/features/public/blog-card"
+import { SkyBand } from "@/components/shared/sky-band"
 import { blogPosts } from "@/lib/mock-data"
 import { FadeIn } from "@/components/motion/fade-in"
 
@@ -36,25 +38,48 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-3xl px-4 pt-10 pb-24 sm:px-6 lg:px-8">
-        <Link href="/blog" className="inline-flex items-center gap-1 text-body-sm font-semibold text-graphite tracking-body-sm hover:text-ink-black">
-          <ChevronLeft className="size-4" />
-          Back to blog
-        </Link>
-
+      <main className="gutter relative isolate pt-10 pb-[clamp(80px,10vw,152px)]">
+        <SkyBand />
         <FadeIn inView={false}>
-          <p className="mt-6 text-body-sm font-semibold uppercase tracking-[0.06em] text-primary">{post.category}</p>
-          <h1 className="mt-2 font-perfectly-nineties-regular text-display text-ink-black leading-display">{post.title}</h1>
-          <p className="mt-4 text-body-sm text-smoke tracking-body-sm">
-            {formatDate(post.publishedAt)} · {post.readMinutes} min read
-          </p>
-
-          <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-muted">
-            <Image src={post.image} alt={post.title} fill priority className="object-cover" sizes="(min-width: 1024px) 768px, 100vw" />
+          <Link
+            href="/blog"
+            className="-ml-1 inline-flex min-h-11 items-center gap-1 text-[15px] font-semibold underline-offset-4 hover:underline"
+          >
+            <ChevronLeft className="size-4" />
+            All journal entries
+          </Link>
+          <h1 className="mt-6 max-w-[17ch] font-perfectly-nineties-regular text-[clamp(38px,5.6vw,88px)] leading-none tracking-[-0.025em] text-balance">
+            {post.title}
+          </h1>
+          <div className="relative mt-[clamp(32px,4vw,60px)] aspect-[4/3] overflow-hidden rounded-[10px] bg-muted min-[641px]:aspect-[2.1/1]">
+            <Image src={post.image} alt="" fill preload className="object-cover" sizes="92vw" />
           </div>
-
-          <p className="mt-8 text-body text-ink-black leading-body tracking-body">{post.excerpt}</p>
+          <div className="mt-[clamp(28px,3.4vw,50px)] grid gap-x-[clamp(28px,5vw,80px)] gap-y-5 min-[801px]:grid-cols-[1fr_2.4fr]">
+            <p className="text-[15px] leading-relaxed text-muted-foreground">
+              {post.category}
+              <br />
+              {formatDate(post.publishedAt)}, {post.readMinutes} min read
+            </p>
+            <p className="max-w-[56ch] text-[clamp(20px,1.7vw,24px)] leading-relaxed">{post.excerpt}</p>
+          </div>
         </FadeIn>
+
+        <section aria-labelledby="more" className="mt-[clamp(80px,10vw,152px)]">
+          <h2
+            id="more"
+            className="mb-8 font-perfectly-nineties-regular text-[clamp(28px,2.9vw,42px)] leading-[1.08] tracking-[-0.01em]"
+          >
+            More from the journal
+          </h2>
+          <div className="grid gap-x-[clamp(20px,4vw,60px)] gap-y-12 min-[641px]:grid-cols-2">
+            {blogPosts
+              .filter((other) => other.slug !== post.slug)
+              .slice(0, 2)
+              .map((other) => (
+                <BlogCard key={other.slug} post={other} />
+              ))}
+          </div>
+        </section>
       </main>
       <SiteFooter />
     </>

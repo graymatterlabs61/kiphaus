@@ -2,36 +2,43 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* The landing page is pinned to `.light`, so dark utilities stay off inside it. */
+@custom-variant dark (&:is(.dark *):not(.light, .light *));
 
 /*
-  Micro design system (DESIGN.md): warm paper-on-ink neutrals (#f5f5f5
-  canvas, #221f1c ink, #797267 stone gray) with one azure action color
-  (#518bdb) and a blue→teal hero gradient. Token *names* below are legacy
-  (signal-blue, graphite, smoke, ash-mist…) — components reference them and
-  semantic tokens, so only values are repointed to keep this a
-  single-file retheme. Shape, spacing, and type scale intentionally
-  untouched: colors only.
+  Kiphaus "sunset" design system (DESIGN.md): peach sky, warm ink, mauve
+  shadows. Ink is the everyday action color; orange is reserved for Book Now.
+  Some token *names* below are legacy (signal-blue, graphite, smoke,
+  ash-mist...): components reference them, so only values are repointed.
 */
+/* static: CSS modules read these, and Tailwind only emits variables it sees used. */
+@theme static {
+    --ease-layout: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @theme inline {
-    --color-signal-blue: #518bdb;
+    --color-peach: var(--peach);
+    --color-book: #f39419;
+    --color-star: #f7c325;
+    --color-heart: #ff4d5e;
+    --color-signal-blue: #f39419;
     --color-ink-black: var(--ink-black);
     --color-graphite: var(--graphite);
     --color-smoke: var(--smoke);
     --color-paper-white: var(--paper-white);
     --color-ash-mist: var(--ash-mist);
-    --color-dusk-gradient: #518bdb;
+    --color-dusk-gradient: #f39419;
     --gradient-dusk-gradient: linear-gradient(
       to right in oklab,
-      #518bdb 0%,
-      #36bab8 100%
+      #f39419 0%,
+      #8d5f74 100%
     );
 
+    /* Legacy name; the face is Gilda Display (see app/layout.tsx). */
     --font-perfectly-nineties-regular:
-      "Perfectly Nineties Regular", var(--font-perfectly-nineties-regular),
-      ui-serif, Georgia, serif;
-    --font-inter: "Inter", var(--font-sans), ui-sans-serif, system-ui,
-      sans-serif;
+      var(--font-perfectly-nineties-regular), ui-serif, Georgia, serif;
+    --font-inter: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 
     --text-micro: 10px;
     --text-caption: 12px;
@@ -39,7 +46,9 @@
     --text-body: 16px;
     --text-heading-sm: 18px;
     --text-heading: 36px;
+    --text-heading--line-height: 1.14;
     --text-display: 48px;
+    --text-display--line-height: 1.08;
 
     /*
       DESIGN.md's spacing scale is intentionally NOT mapped into Tailwind's
@@ -66,11 +75,13 @@
     --portal-spacing-80: 80px;
     --portal-spacing-100: 100px;
 
+    /* photo 10, field 12-14, popover and card 18, panel 26; buttons are pills */
     --radius-sm: 7px;
-    --radius-md: 16px;
-    --radius-lg: 22px;
-    --radius-xl: 30px;
-    --radius-full: 50px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+    --radius-xl: 14px;
+    --radius-2xl: 18px;
+    --radius-3xl: 26px;
 
     --shadow-glow: 0 4px 12px rgba(0, 0, 0, 0.08);
     --shadow-glow-inset: rgba(255, 255, 255, 0.6) 0px 0.5px 0px 0.5px inset;
@@ -78,11 +89,11 @@
       0 3px 2px 0 rgba(0, 0, 0, 0.06);
 
     /* Legacy Kiphaus token names, repointed to the current single accent. */
-    --color-navy-header: #221f1c;
-    --color-seafoam: #518bdb;
-    --color-seafoam-soft: #36bab8;
-    --color-seafoam-badge-bg: #cff2ef;
-    --color-seafoam-badge-fg: #221f1c;
+    --color-navy-header: #1d1a1c;
+    --color-seafoam: #f39419;
+    --color-seafoam-soft: #f7c325;
+    --color-seafoam-badge-bg: #fbe7da;
+    --color-seafoam-badge-fg: #1d1a1c;
 
     /* Shadcn color mappings */
     --color-sidebar-ring: var(--sidebar-ring);
@@ -118,96 +129,99 @@
     --color-background: var(--background);
 }
 
-:root {
-    /* page canvas — DESIGN.md Paper White, warm off-white base */
-    --background: #f5f5f5;
-    /* ink black #221f1c — warm near-black, never pure #000 per DESIGN.md */
-    --foreground: #221f1c;
+/* `.light` re-pins these inside a dark-mode page: the landing scene is always sunset. */
+:root,
+.light {
+    --night: 0; /* read by the fog shader */
+    --peach: #f7d9c6;
+    --background: #fdf0e7;
+    --foreground: #1d1a1c;
     --card: #ffffff;
-    --card-foreground: #221f1c;
+    --card-foreground: #1d1a1c;
     --popover: #ffffff;
-    --popover-foreground: #221f1c;
-    /* Azure Action — the one chromatic CTA color */
-    --primary: #518bdb;
+    --popover-foreground: #1d1a1c;
+    --primary: #1d1a1c;
     --primary-foreground: #ffffff;
-    --secondary: #eceae8;
-    --secondary-foreground: #221f1c;
-    --muted: #eceae8;
-    /* stone gray — 4.7:1 on white cards */
-    --muted-foreground: #797267;
-    --accent: #eceae8;
-    --accent-foreground: #221f1c;
-    --destructive: #ed6d68;
+    --secondary: #fbe7da;
+    --secondary-foreground: #1d1a1c;
+    --muted: #fbe7da;
+    /* muted ink, 6.9:1 on the page canvas */
+    --muted-foreground: #5c5156;
+    --accent: #fbe7da;
+    --accent-foreground: #1d1a1c;
+    /* deeper than the heart red so error text passes AA on peach */
+    --destructive: #c2263a;
     --destructive-foreground: #ffffff;
-    --border: #e7e5e2;
-    --input: #d5d2ce;
-    --ring: #518bdb;
-    --chart-1: #518bdb;
-    --chart-2: #36bab8;
-    --chart-3: #ed6d68;
-    --chart-4: #e5a057;
-    --chart-5: #bf89cd;
-    --radius: 22px;
+    --border: #ecd9cd;
+    --input: #cfb3a5;
+    --ring: #1d1a1c;
+    --chart-1: #f39419;
+    --chart-2: #8d5f74;
+    --chart-3: #ff4d5e;
+    --chart-4: #f7c325;
+    --chart-5: #5c5156;
+    --radius: 14px;
     --sidebar: #ffffff;
-    --sidebar-foreground: #221f1c;
-    --sidebar-primary: #518bdb;
+    --sidebar-foreground: #1d1a1c;
+    --sidebar-primary: #1d1a1c;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #eceae8;
-    --sidebar-accent-foreground: #221f1c;
-    --sidebar-border: #e7e5e2;
-    --sidebar-ring: #518bdb;
+    --sidebar-accent: #fbe7da;
+    --sidebar-accent-foreground: #1d1a1c;
+    --sidebar-border: #ecd9cd;
+    --sidebar-ring: #1d1a1c;
 
     /* Legacy Portal tokens, indirected so .dark can override them (see below). */
-    --ink-black: #221f1c;
-    --graphite: #797267;
-    --smoke: #797267;
-    --paper-white: #f5f5f5;
-    --ash-mist: #eceae8;
+    --ink-black: #1d1a1c;
+    --graphite: #5c5156;
+    --smoke: #5c5156;
+    --paper-white: #fdf0e7;
+    --ash-mist: #fbe7da;
 }
 
 .dark {
-    /* DESIGN.md specifies light only; this is a warm-neutral inversion that
-       keeps Azure Action as the one accent for the existing dark-mode toggle. */
-    --background: #171512;
-    --foreground: #f5f5f5;
-    --card: #201d1a;
-    --card-foreground: #f5f5f5;
-    --popover: #201d1a;
-    --popover-foreground: #f5f5f5;
-    --primary: #7aa7e8;
-    --primary-foreground: #171512;
-    --secondary: #2a2724;
-    --secondary-foreground: #f5f5f5;
-    --muted: #2a2724;
-    --muted-foreground: #a8a29a;
-    --accent: #2a2724;
-    --accent-foreground: #f5f5f5;
-    --destructive: #ed6d68;
-    --destructive-foreground: #ffffff;
-    --border: #2e2b27;
-    --input: #3a3733;
-    --ring: #7aa7e8;
-    --chart-1: #7aa7e8;
-    --chart-2: #36bab8;
-    --chart-3: #ed6d68;
-    --chart-4: #e5a057;
-    --chart-5: #bf89cd;
-    --sidebar: #171512;
-    --sidebar-foreground: #f5f5f5;
-    --sidebar-primary: #7aa7e8;
-    --sidebar-primary-foreground: #171512;
-    --sidebar-accent: #2a2724;
-    --sidebar-accent-foreground: #f5f5f5;
-    --sidebar-border: #2e2b27;
-    --sidebar-ring: #7aa7e8;
+    /* Same sunset, an hour later: mauve-black surfaces, peach as the action color. */
+    --night: 1;
+    --peach: #35272d;
+    --background: #1c1618;
+    --foreground: #fbeee5;
+    --card: #261e21;
+    --card-foreground: #fbeee5;
+    --popover: #261e21;
+    --popover-foreground: #fbeee5;
+    --primary: #f7d9c6;
+    --primary-foreground: #1d1a1c;
+    --secondary: #32272b;
+    --secondary-foreground: #fbeee5;
+    --muted: #32272b;
+    --muted-foreground: #bba9ad;
+    --accent: #32272b;
+    --accent-foreground: #fbeee5;
+    --destructive: #ff7d89;
+    --destructive-foreground: #1d1a1c;
+    --border: #3b2f34;
+    --input: #4a3b41;
+    --ring: #f7d9c6;
+    --chart-1: #f39419;
+    --chart-2: #b98aa0;
+    --chart-3: #ff7d89;
+    --chart-4: #f7c325;
+    --chart-5: #bba9ad;
+    --sidebar: #1c1618;
+    --sidebar-foreground: #fbeee5;
+    --sidebar-primary: #f7d9c6;
+    --sidebar-primary-foreground: #1d1a1c;
+    --sidebar-accent: #32272b;
+    --sidebar-accent-foreground: #fbeee5;
+    --sidebar-border: #3b2f34;
+    --sidebar-ring: #f7d9c6;
 
     /* Mirrors foreground/muted-foreground/background/secondary so text set via
        the legacy Portal token names still inverts with the theme. */
-    --ink-black: #f5f5f5;
-    --graphite: #a8a29a;
-    --smoke: #a8a29a;
-    --paper-white: #171512;
-    --ash-mist: #2a2724;
+    --ink-black: #fbeee5;
+    --graphite: #bba9ad;
+    --smoke: #bba9ad;
+    --paper-white: #1c1618;
+    --ash-mist: #32272b;
 }
 
 @layer base {
@@ -219,7 +233,168 @@
     }
   html {
     @apply font-sans;
+    /* overscroll shows the same peach as the nav and hero */
+    background: var(--peach);
     }
+}
+
+/* One page margin everywhere, so content lines up with the nav logo. */
+@utility gutter {
+  padding-inline: clamp(20px, 9.5vw, 170px);
+}
+
+/* Lifted white surface: the search bar's and booking card's shadow, softer. */
+@utility surface {
+  background: var(--card);
+  box-shadow: 0 10px 34px rgba(120, 70, 60, 0.08);
+}
+
+/* Maps: OpenStreetMap tiles pulled towards the page's palette. The `div` lifts
+   these over leaflet.css, which loads later. */
+div.leaflet-container {
+  background: var(--muted);
+  color: var(--foreground);
+  font: inherit;
+}
+.leaflet-tile-pane {
+  filter: sepia(0.35) saturate(0.75) brightness(1.03);
+}
+.dark .leaflet-tile-pane {
+  filter: invert(0.92) hue-rotate(180deg) saturate(0.4) sepia(0.45)
+    hue-rotate(-50deg) brightness(0.88);
+}
+div.leaflet-container .leaflet-control-zoom {
+  overflow: hidden;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 6px 20px rgba(60, 30, 25, 0.22);
+}
+div.leaflet-container .leaflet-control-zoom a {
+  width: 44px;
+  height: 44px;
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font: 400 22px/44px var(--font-sans);
+}
+div.leaflet-container .leaflet-control-zoom a.leaflet-disabled {
+  opacity: 0.4;
+}
+div.leaflet-container .leaflet-popup-content-wrapper {
+  overflow: hidden;
+  padding: 0;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 24px 60px rgba(60, 30, 25, 0.35);
+}
+div.leaflet-container .leaflet-popup-content {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+div.leaflet-container .leaflet-popup-content a {
+  color: inherit;
+}
+div.leaflet-container .leaflet-popup-tip {
+  background: var(--card);
+}
+div.leaflet-container .leaflet-control-attribution {
+  padding: 2px 8px;
+  border-radius: 8px 0 0;
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+div.leaflet-container .leaflet-control-attribution a {
+  color: inherit;
+}
+/* Stay page: the area a home is in. */
+.leaflet-overlay-pane .home-area {
+  fill: var(--color-book);
+  fill-opacity: 0.22;
+  stroke: var(--color-book);
+  stroke-width: 2;
+}
+/* A home on the results map: its price, inverted while its card is hovered. */
+.price-pin-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+}
+.price-pin {
+  padding: 7px 11px;
+  border-radius: 99px;
+  background: var(--card);
+  box-shadow: 0 3px 12px rgba(60, 30, 25, 0.28);
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  transition:
+    transform 0.25s var(--ease-reveal),
+    background-color 0.2s;
+}
+/* `:where` keeps this below the hover rule that follows. */
+:where(.dark) .price-pin {
+  background: #54434a;
+}
+.price-pin-box:hover .price-pin,
+.price-pin-box:focus-visible .price-pin,
+.price-pin.is-active {
+  background: var(--foreground);
+  color: var(--background);
+  transform: scale(1.12);
+}
+
+/* The results page's filter row is clear at the top and turns into part of the
+   nav once it sticks. Without scroll timelines it is simply always solid. */
+.filter-row {
+  background: color-mix(in srgb, var(--peach) 86%, transparent);
+  backdrop-filter: blur(14px);
+}
+@supports (animation-timeline: scroll()) {
+  .filter-row {
+    animation: filter-row linear both;
+    animation-timeline: scroll();
+    animation-range: 60px 130px;
+  }
+  @keyframes filter-row {
+    from {
+      background: transparent;
+      backdrop-filter: blur(0);
+    }
+  }
+}
+
+/* Staggered entrance for the stay detail page; set --i per block. */
+@utility rise-in {
+  animation: rise-in 0.8s var(--ease-reveal) backwards;
+  animation-delay: calc(250ms + var(--i, 0) * 70ms);
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes heart-pop {
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+/* Drawn cursor (components/shared/dot-cursor.tsx) replaces the native one. */
+.dot-cursor,
+.dot-cursor * {
+  cursor: none !important;
 }
 
 /*
@@ -258,6 +433,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

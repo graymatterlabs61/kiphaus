@@ -23,20 +23,20 @@ export default function HostSubscriptionPage() {
 
   return (
     <HostShell>
-      <h1 className="font-perfectly-nineties-regular text-heading text-ink-black leading-heading">Subscription</h1>
+      <h1 className="font-perfectly-nineties-regular text-[clamp(36px,4.3vw,64px)] leading-[1.04] tracking-[-0.02em]">Subscription</h1>
       <p className="mt-2 max-w-xl text-body-sm text-smoke tracking-body-sm">
         Kiphaus doesn&rsquo;t take a cut of your bookings — this annual subscription is the only fee. Billed via
         UPI/Razorpay, separate from any guest payment.
       </p>
 
-      <div className="mt-6 rounded-2xl border border-border p-5">
+      <div className="mt-9 border-y border-foreground/15 py-6">
         <p className="text-body-sm text-smoke tracking-body-sm">Current plan</p>
-        <p className="mt-1 font-semibold text-ink-black">
+        <p className="mt-1 text-[21px] font-semibold">
           {subscription === undefined
             ? "Loading…"
             : !subscription || subscription.status !== "active"
               ? "No active plan yet"
-              : `${subscription.plan === "premium" ? "Premium" : "Basic"} — renews ${renewalDate}`}
+              : `${subscription.plan === "premium" ? "Premium" : "Basic"}, renews ${renewalDate}`}
         </p>
       </div>
 

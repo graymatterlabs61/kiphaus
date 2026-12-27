@@ -25,19 +25,19 @@ export function VerificationTracker({
   isSubmitting?: number | null
 }) {
   return (
-    <div className="space-y-3">
+    <div className="surface divide-y divide-border rounded-[18px]">
       {steps.map((step) => {
         const meta = STATUS_META[step.status]
         const Icon = meta.icon
         const priorApproved = step.level === 1 || steps.find((s) => s.level === step.level - 1)?.status === "approved"
         const canSubmit = onResubmit && priorApproved && (step.status === "not_started" || step.status === "rejected")
         return (
-          <div key={step.level} className="flex items-start gap-4 rounded-2xl border border-border p-4">
+          <div key={step.level} className={`flex items-start gap-4 ${compact ? "px-5 py-3.5" : "p-6"}`}>
             <Icon className={`mt-0.5 size-5 shrink-0 ${meta.className}`} aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-semibold text-ink-black">
-                  Level {step.level} · {verificationLabel[step.level]}
+                  {verificationLabel[step.level]}
                 </p>
                 <span className={`text-body-sm font-medium tracking-body-sm ${meta.className}`}>{meta.label}</span>
               </div>

@@ -9,19 +9,20 @@ import { WhatsAppGateModal } from "./whatsapp-gate-modal"
  * booking-confirmation page (real price preview + booking creation live there). */
 export function ReserveButton({ propertyId }: { propertyId: string }) {
   const { user } = useAuth()
-  const className = "w-full rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground py-6 text-base font-semibold transition-colors"
+  // Ink on orange: white would be 2.3:1.
+  const className = "h-12 w-full rounded-full bg-book text-[16px] font-semibold text-[#1d1a1c] transition-colors hover:bg-[#ffa630]"
 
   if (user) {
     return (
       <Button className={className} render={<Link href={`/rooms/${propertyId}/book`} />} nativeButton={false}>
-        Reserve
+        Book Now
       </Button>
     )
   }
 
   return (
-    <WhatsAppGateModal variant="contact" triggerRender={<Button className={className}>Reserve</Button>}>
-      Reserve
+    <WhatsAppGateModal variant="contact" triggerRender={<Button className={className} />}>
+      Book Now
     </WhatsAppGateModal>
   )
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { SkyBand } from "@/components/shared/sky-band"
 import { FadeIn } from "@/components/motion/fade-in"
 import { StaggerList, StaggerItem } from "@/components/motion/stagger-list"
 
@@ -20,10 +21,11 @@ export function LegalShell({
   sections: LegalSection[]
 }) {
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-14 pb-24 sm:px-6 lg:px-8">
+    <main className="gutter relative isolate pt-[clamp(40px,5vw,80px)] pb-24">
+      <SkyBand />
       <FadeIn inView={false} className="max-w-2xl">
         <header>
-          <h1 className="font-perfectly-nineties-regular text-heading text-ink-black leading-heading">{title}</h1>
+          <h1 className="font-perfectly-nineties-regular text-[clamp(34px,4.4vw,60px)] leading-[1.08] text-foreground">{title}</h1>
           <p className="mt-3 text-body-sm text-smoke tracking-body-sm">Last updated {lastUpdated}</p>
           {intro && <p className="mt-5 text-body text-ink-black leading-body tracking-body">{intro}</p>}
         </header>

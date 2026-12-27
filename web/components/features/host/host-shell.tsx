@@ -12,36 +12,47 @@ export function HostShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-svh flex-col bg-background">
-      <header className="border-b border-border">
-        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-6">
-            <Link href="/host/dashboard" className="flex items-center gap-2">
-              <LogoMark className="text-primary w-7 h-auto" />
-              <span className="text-body-sm font-semibold tracking-body-sm text-ink-black">
-                Kiphaus <span className="text-smoke font-medium">Host</span>
-              </span>
+      <header className="border-b border-foreground/8 bg-peach">
+        <div className="gutter flex h-[74px] items-center justify-between gap-4">
+          <div className="flex items-center">
+            <Link
+              href="/host/dashboard"
+              className="flex items-center gap-2.5 text-[26px] leading-none font-light"
+            >
+              <LogoMark className="h-auto w-7" />
+              Kiphaus
             </Link>
+            <span className="mx-7 hidden h-[42px] w-px bg-current opacity-45 min-[641px]:block" />
+            <span className="hidden text-[12.5px] min-[641px]:block">
+              Hosts
+            </span>
           </div>
           <div className="flex items-center gap-4">
-            <Link href="/s" className="text-body-sm font-semibold text-graphite tracking-body-sm hover:text-ink-black">
-              Switch to guest view
+            <Link
+              href="/s"
+              className="text-[14px] whitespace-nowrap underline-offset-4 hover:underline"
+            >
+              <span className="min-[641px]:hidden">Guest view</span>
+              <span className="hidden min-[641px]:inline">
+                Switch to guest view
+              </span>
             </Link>
-            <div className="flex size-9 items-center justify-center rounded-full bg-ash-mist text-body-sm font-semibold text-graphite">
+            <div className="flex size-9 items-center justify-center rounded-full bg-foreground text-[14px] font-semibold text-background">
               {user?.full_name.charAt(0) ?? "…"}
             </div>
           </div>
         </div>
-        <div className="mx-auto max-w-6xl px-4 pb-4 sm:px-6 lg:px-8">
+        <div className="gutter pb-3">
           <HostNav />
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+      <main className="gutter w-full flex-1 pt-12 pb-20">
         <FadeIn inView={false}>{children}</FadeIn>
       </main>
 
       <footer className="border-t border-border py-6">
-        <p className="mx-auto max-w-6xl px-4 text-body-sm text-smoke tracking-body-sm sm:px-6 lg:px-8">
+        <p className="gutter text-[13px] text-muted-foreground">
           © {new Date().getFullYear()} Kiphaus. Zero commission, every stay.
         </p>
       </footer>

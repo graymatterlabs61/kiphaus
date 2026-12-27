@@ -9,6 +9,7 @@
 // from Client Components (that's where the access token lives).
 
 import { apiFetch, apiFetchForm } from "@/lib/auth"
+import { gurugramAreas } from "@/lib/mock-data"
 import type {
   CancellationPolicy,
   HostBadge,
@@ -135,6 +136,13 @@ function hostBadgeFor(rating: number, reviews: number): HostBadge {
   return null
 }
 
+/** Guests see where a home is to about 100 metres until they book. 0,0 means
+ * the host hasn't put the pin down yet. */
+function roughPosition(raw: { latitude: string | null; longitude: string | null }) {
+  const round = (value: string | null) => Math.round(Number(value ?? 0) * 1000) / 1000
+  return { lat: round(raw.latitude), lng: round(raw.longitude) }
+}
+
 function adaptListItem(raw: RawPropertyListItem): Property {
   const rating = Number(raw.avg_rating)
   return {
@@ -144,8 +152,7 @@ function adaptListItem(raw: RawPropertyListItem): Property {
     propertyType: PROPERTY_TYPE_MAP[raw.property_type] ?? "Homestay",
     city: raw.city,
     region: raw.country === "India" ? raw.city : raw.country, // backend has no "region" grouping — see fetchProperties note
-    lat: raw.latitude ? Number(raw.latitude) : 0,
-    lng: raw.longitude ? Number(raw.longitude) : 0,
+    ...roughPosition(raw),
     guests: raw.max_guests,
     beds: raw.beds,
     pricePerNight: Number(raw.price_per_night),
@@ -222,8 +229,7 @@ async function adaptDetail(raw: RawPropertyDetail): Promise<Property> {
     propertyType: PROPERTY_TYPE_MAP[raw.property_type] ?? "Homestay",
     city: raw.city,
     region: raw.state,
-    lat: raw.latitude ? Number(raw.latitude) : 0,
-    lng: raw.longitude ? Number(raw.longitude) : 0,
+    ...roughPosition(raw),
     guests: raw.max_guests,
     beds: raw.beds,
     pricePerNight: Number(raw.price_per_night),
@@ -254,11 +260,19 @@ async function adaptDetail(raw: RawPropertyDetail): Promise<Property> {
 
 function searchQueryString(params: SearchParams): string {
   const qs = new URLSearchParams()
-  if (params.city) qs.set("city", params.city)
+  if (params.city)
+    qs.set(gurugramAreas.includes(params.city) ? "search" : "city", params.city)
+  if (params.checkIn && params.checkOut) {
+    qs.set("check_in", params.checkIn)
+    qs.set("check_out", params.checkOut)
+  }
+  if (params.bedrooms) qs.set("min_bedrooms", String(params.bedrooms))
+  if (params.beds) qs.set("min_beds", String(params.beds))
+  if (params.bathrooms) qs.set("min_bathrooms", String(params.bathrooms))
+  if (params.pets) qs.set("allows_pets", "true")
   if (params.guests) qs.set("min_guests", String(params.guests))
   if (params.priceMin != null) qs.set("min_price", String(params.priceMin))
   if (params.priceMax != null) qs.set("max_price", String(params.priceMax))
-  if (params.verification) qs.set("min_rating", "0") // no direct verification filter on the backend yet
   switch (params.sort) {
     case "price-asc": qs.set("ordering", "price_per_night"); break
     case "price-desc": qs.set("ordering", "-price_per_night"); break
@@ -268,23 +282,51 @@ function searchQueryString(params: SearchParams): string {
   return qs.toString()
 }
 
-/** Server-safe (no auth needed — AllowAny on the backend). */
-export async function fetchProperties(params: SearchParams = {}): Promise<Property[]> {
-  if (!API_URL) return []
-  const qs = searchQueryString(params)
+async function fetchPropertyPage(params: SearchParams, page: number) {
+  const nothing = { homes: [] as Property[], hasMore: false }
+  if (!API_URL) return nothing
+  const qs = new URLSearchParams(searchQueryString(params))
+  if (page > 1) qs.set("page", String(page))
   try {
-    const res = await fetch(`${API_URL}/api/v1/properties/${qs ? `?${qs}` : ""}`, {
+    const res = await fetch(`${API_URL}/api/v1/properties/?${qs}`, {
       next: { revalidate: 60 },
       signal: AbortSignal.timeout(4000),
     })
-    if (!res.ok) return []
+    if (!res.ok) return nothing
     const data = await res.json()
     const results: RawPropertyListItem[] = Array.isArray(data) ? data : data.results ?? []
-    return results.map(adaptListItem)
+    return { homes: results.map(adaptListItem), hasMore: Boolean(data.next) }
   } catch {
     // API unreachable (down, network blip, or timeout during SSG)
-    return []
+    return nothing
   }
+}
+
+/** Server-safe (no auth needed — AllowAny on the backend). First page only. */
+export async function fetchProperties(params: SearchParams = {}): Promise<Property[]> {
+  return (await fetchPropertyPage(params, 1)).homes
+}
+
+/** Every home that matches, for the results page and its map. */
+export async function searchHomes(params: SearchParams): Promise<Property[]> {
+  const homes: Property[] = []
+  // ponytail: the API can't filter by our home types or by checks done, so this
+  // reads every page and filters here. Stops at 200 homes; move both filters
+  // into PropertyFilter (api/properties/filters.py) before there are that many.
+  for (let page = 1; page <= 10; page++) {
+    const next = await fetchPropertyPage(params, page)
+    homes.push(...next.homes)
+    if (!next.hasMore) break
+  }
+  const { type, verification } = params
+  const matches = homes.filter(
+    (home) =>
+      (!type || home.propertyType === type) &&
+      (!verification || home.verificationLevel >= verification)
+  )
+  return params.sort === "verified"
+    ? matches.sort((a, b) => b.verificationLevel - a.verificationLevel)
+    : matches
 }
 
 /** Server-safe (no auth needed). Returns null if the property doesn't exist. */
@@ -558,6 +600,9 @@ export interface PropertyDraft {
   state: string
   country: string
   postalCode: string
+  /** Null until the host puts the pin on their home. */
+  lat: number | null
+  lng: number | null
   maxGuests: number
   bedrooms: number
   beds: number
@@ -588,6 +633,8 @@ interface RawHostProperty {
   state: string
   country: string
   postal_code: string
+  latitude: string | null
+  longitude: string | null
   max_guests: number
   bedrooms: number
   beds: number
@@ -622,6 +669,9 @@ function draftToPayload(draft: PropertyDraft) {
     state: draft.state,
     country: draft.country,
     postal_code: draft.postalCode,
+    // The API stores six decimals and rejects more.
+    latitude: draft.lat?.toFixed(6) ?? null,
+    longitude: draft.lng?.toFixed(6) ?? null,
     max_guests: draft.maxGuests,
     bedrooms: draft.bedrooms,
     beds: draft.beds,
@@ -680,6 +730,8 @@ export async function fetchHostProperty(id: string): Promise<PropertyDraft & { i
     state: p.state,
     country: p.country,
     postalCode: p.postal_code,
+    lat: p.latitude ? Number(p.latitude) : null,
+    lng: p.longitude ? Number(p.longitude) : null,
     maxGuests: p.max_guests,
     bedrooms: p.bedrooms,
     beds: p.beds,

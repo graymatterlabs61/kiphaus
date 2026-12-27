@@ -17,7 +17,7 @@ export function AccountNav() {
   return (
     <nav
       aria-label="Account navigation"
-      className="flex gap-2 overflow-x-auto pb-2 md:w-56 md:shrink-0 md:flex-col md:overflow-visible md:pb-0"
+      className="flex gap-1 overflow-x-auto pb-2 [scrollbar-width:none] md:w-56 md:gap-2 md:shrink-0 md:flex-col md:overflow-visible md:pb-0"
     >
       {NAV_ITEMS.map((item) => {
         const active = pathname === item.href
@@ -27,10 +27,10 @@ export function AccountNav() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "shrink-0 rounded-full px-4 py-2.5 text-body-sm font-semibold tracking-body-sm transition-colors md:shrink",
+              "shrink-0 rounded-full px-3 py-2.5 text-[14px] font-medium transition-colors md:shrink md:px-4 md:text-[15px]",
               active
-                ? "bg-ink-black text-white"
-                : "text-graphite hover:bg-ash-mist"
+                ? "bg-primary text-primary-foreground"
+                : "hover:bg-foreground/8"
             )}
           >
             {item.label}

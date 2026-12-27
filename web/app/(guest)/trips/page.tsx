@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { SiteHeader } from "@/components/layout/header"
 import { SiteFooter } from "@/components/layout/footer"
+import { SkyBand } from "@/components/shared/sky-band"
 import { AccountNav } from "@/components/features/guest/account-nav"
 import { TripCard } from "@/components/features/guest/trip-card"
 import { FadeIn } from "@/components/motion/fade-in"
@@ -18,14 +19,17 @@ export default function GuestTripsPage() {
     fetchMyTrips().then(setTrips).catch(() => setTrips([]))
   }, [])
 
-  const upcoming = (trips ?? []).filter((trip) => trip.status === "upcoming")
+  const upcoming = (trips ?? [])
+    .filter((trip) => trip.status === "upcoming")
+    .sort((a, b) => a.checkIn.localeCompare(b.checkIn))
   const past = (trips ?? []).filter((trip) => trip.status !== "upcoming")
 
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-6 lg:px-8">
-        <h1 className="font-perfectly-nineties-regular text-heading text-ink-black leading-heading">Trips</h1>
+      <main className="gutter relative isolate pt-12 pb-24">
+        <SkyBand />
+        <h1 className="font-perfectly-nineties-regular text-[clamp(36px,4.3vw,64px)] leading-[1.04] tracking-[-0.02em]">Trips</h1>
 
         <div className="mt-8 flex flex-col gap-10 md:flex-row">
           <AccountNav />
@@ -34,7 +38,7 @@ export default function GuestTripsPage() {
             {trips === null ? (
               <p className="text-body-sm text-smoke tracking-body-sm">Loading…</p>
             ) : trips.length === 0 ? (
-              <FadeIn inView={false} className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border px-6 py-20 text-center">
+              <FadeIn inView={false} className="flex flex-col items-center gap-4 surface rounded-2xl px-6 py-20 text-center">
                 <p className="max-w-sm text-body text-ink-black leading-body tracking-body">
                   No trips yet. Once you book a verified stay, it&rsquo;ll show up here.
                 </p>
@@ -50,9 +54,9 @@ export default function GuestTripsPage() {
                       Upcoming
                     </h2>
                     <StaggerList inView={false} className="space-y-4">
-                      {upcoming.map((trip) => (
+                      {upcoming.map((trip, index) => (
                         <StaggerItem key={trip.id}>
-                          <TripCard trip={trip} />
+                          <TripCard trip={trip} lead={index === 0} />
                         </StaggerItem>
                       ))}
                     </StaggerList>

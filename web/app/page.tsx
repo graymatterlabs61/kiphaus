@@ -2,11 +2,13 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
+import { DotCursor } from "@/components/shared/dot-cursor"
 import { HeroSection } from "@/components/features/guest/hero-section"
-import { PropertyCard } from "@/components/features/guest/property-card"
+import { StaysGrid } from "@/components/features/guest/stays-grid"
+import { CtaBanner } from "@/components/features/public/cta-banner"
+import { VerificationLevels } from "@/components/features/public/verification-levels"
 import { fetchProperties } from "@/lib/api"
-import { StaggerList, StaggerItem } from "@/components/motion/stagger-list"
-import { MapPin, ShieldCheck, ArrowRight } from "lucide-react"
+import { SUBSCRIPTION_PLANS } from "@/lib/subscription-plans"
 
 export const metadata: Metadata = {
   title: { absolute: "Verified Homestays & Villas in India | Kiphaus" },
@@ -15,116 +17,58 @@ export const metadata: Metadata = {
 }
 
 export default async function LandingPage() {
-  const gurugramStays = await fetchProperties({ city: "Gurugram", sort: "rating" })
-  const golfCourseDLF = gurugramStays.slice(0, 5)
-  const cyberCityStays = gurugramStays.slice(4, 9)
-  const farmhousesAravali = gurugramStays.slice(3, 8)
+  const stays = (
+    await fetchProperties({ city: "Gurugram", sort: "rating" })
+  ).slice(0, 8)
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="light relative overflow-x-clip bg-[linear-gradient(180deg,#f7d9c6_115vh,#fbe7da_175vh,#fdf0e7_100%)] text-foreground">
+      <DotCursor />
       <Header variant="floating" />
-      <main className="pb-32">
-        {/* Hero Section */}
+      <main>
         <HeroSection />
 
-        {/* Phase 1 Launch Announcement Banner */}
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 my-12">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5 text-foreground shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <MapPin className="size-5" />
-              </div>
-              <div>
-                <p className="text-sm font-bold">Phase 1 Launch: Exclusively in Gurugram</p>
-                <p className="text-xs text-muted-foreground">
-                  Every listed homestay in DLF Phase 1-5, Golf Course Road, Cyber City, and Sohna Road is 100% in-person verified.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-primary shrink-0">
-              <ShieldCheck className="size-4" />
-              <span>Direct Host WhatsApp</span>
-            </div>
+        <section
+          id="stays"
+          className="relative z-10 -mt-[17vh] scroll-mt-24 px-[clamp(20px,9.5vw,170px)] pb-28 max-[640px]:-mt-[8vh]"
+        >
+          <div className="mb-7 flex items-center justify-between gap-4">
+            {/* "Recomended" is spelled this way in the design brief. */}
+            <h2 className="font-perfectly-nineties-regular text-[clamp(26px,2.45vw,36px)] leading-tight">
+              Recomended Places to Stay
+            </h2>
+            <Link
+              href="/s?city=Gurugram"
+              className="shrink-0 rounded-[20px] border-[1.4px] border-foreground px-5 py-1.5 text-[14px] font-medium transition-colors duration-300 hover:bg-foreground hover:text-white"
+            >
+              See All
+            </Link>
           </div>
-        </div>
 
-        {/* Listings Sections */}
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16">
-          <section>
-            <div className="mb-6 flex items-center justify-between">
-              <div>
-                <h2 className="text-2xl font-semibold tracking-tight text-foreground">
-                  Homestays on Golf Course Road & DLF
-                </h2>
-                <p className="text-xs text-muted-foreground mt-1">Verified premium homestays & lofts in Gurugram</p>
-              </div>
+          {stays.length > 0 ? (
+            <StaysGrid properties={stays} />
+          ) : (
+            <p className="rounded-[12px] bg-white/60 px-6 py-16 text-center text-muted-foreground">
+              Stays couldn&rsquo;t be loaded right now. Refresh the page, or{" "}
               <Link
-                href="/s?city=Gurugram"
-                className="flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                href="/s"
+                className="font-semibold text-foreground underline underline-offset-4"
               >
-                <span>View all</span>
-                <ArrowRight className="size-4" />
+                search all stays
               </Link>
-            </div>
-            <StaggerList className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {golfCourseDLF.map((property) => (
-                <StaggerItem key={`dlf-${property.id}`}>
-                  <PropertyCard property={property} />
-                </StaggerItem>
-              ))}
-            </StaggerList>
-          </section>
+              .
+            </p>
+          )}
+        </section>
 
-          <section>
-            <div className="mb-6 flex items-center justify-between">
-              <div>
-                <h2 className="text-2xl font-semibold tracking-tight text-foreground">
-                  Executive & Studio Homestays near Cyber City
-                </h2>
-                <p className="text-xs text-muted-foreground mt-1">Tailored for business travelers & workations</p>
-              </div>
-              <Link
-                href="/s?city=Gurugram&type=Homestay"
-                className="flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
-              >
-                <span>View all</span>
-                <ArrowRight className="size-4" />
-              </Link>
-            </div>
-            <StaggerList className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {cyberCityStays.map((property) => (
-                <StaggerItem key={`cyber-${property.id}`}>
-                  <PropertyCard property={property} />
-                </StaggerItem>
-              ))}
-            </StaggerList>
-          </section>
+        <VerificationLevels pinned />
 
-          <section>
-            <div className="mb-6 flex items-center justify-between">
-              <div>
-                <h2 className="text-2xl font-semibold tracking-tight text-foreground">
-                  Farmhouses & Aravali Retreats in Gurugram
-                </h2>
-                <p className="text-xs text-muted-foreground mt-1">Spacious weekend getaways & pool farmhouses</p>
-              </div>
-              <Link
-                href="/s?city=Gurugram&type=Farm+Stay"
-                className="flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
-              >
-                <span>View all</span>
-                <ArrowRight className="size-4" />
-              </Link>
-            </div>
-            <StaggerList className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {farmhousesAravali.map((property) => (
-                <StaggerItem key={`aravali-${property.id}`}>
-                  <PropertyCard property={property} />
-                </StaggerItem>
-              ))}
-            </StaggerList>
-          </section>
-        </div>
+        <CtaBanner
+          title="Your home could be the next one we check"
+          description={`Listing costs ₹${SUBSCRIPTION_PLANS[0].price.toLocaleString("en-IN")} a year, with no commission on your bookings.`}
+          primaryHref="/host"
+          primaryLabel="Become a host"
+        />
       </main>
 
       <Footer />

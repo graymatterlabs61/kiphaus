@@ -62,14 +62,14 @@ export const blogPosts: BlogPost[] = [
   },
 ]
 
-export const searchCities = [
-  "Gurugram",
+/** Parts of Gurugram: a listing's city is "Gurugram", so these match its address. */
+export const gurugramAreas = [
   "Golf Course Road",
   "DLF Phase 3",
   "Cyber City",
   "Sohna Road",
   "Sector 56",
   "Aravali Hills",
-  "New Delhi",
-  "Noida",
 ]
+
+export const searchCities = ["Gurugram", ...gurugramAreas, "New Delhi", "Noida"]

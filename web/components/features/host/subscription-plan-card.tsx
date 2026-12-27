@@ -38,7 +38,7 @@ export function SubscriptionPlanCard({
         name: "Kiphaus",
         description: `${plan.name} host subscription`,
         prefill: { name: user?.full_name, email: user?.email, contact: user?.phone },
-        theme: { color: "#0f172a" },
+        theme: { color: "#1d1a1c" },
         handler: (response) => {
           verifyPayment({
             orderId: response.razorpay_order_id,
@@ -57,7 +57,7 @@ export function SubscriptionPlanCard({
   }
 
   return (
-    <div className={`rounded-2xl border p-6 ${isCurrent ? "border-primary" : "border-border"}`}>
+    <div className={`surface flex h-full flex-col rounded-2xl border-[1.4px] p-7 ${isCurrent ? "border-primary" : "border-transparent"}`}>
       <div className="flex items-center justify-between">
         <h3 className="text-heading-sm font-semibold text-ink-black leading-heading-sm">{plan.name}</h3>
         {isCurrent && <Badge>Current plan</Badge>}
@@ -68,7 +68,7 @@ export function SubscriptionPlanCard({
         </span>
         <span className="text-body-sm text-smoke tracking-body-sm">/year</span>
       </p>
-      <ul className="mt-5 space-y-2.5">
+      <ul className="mt-5 mb-7 space-y-2.5">
         {plan.features.map((feature) => (
           <li key={feature} className="flex items-start gap-2 text-body-sm text-graphite tracking-body-sm">
             <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -81,11 +81,11 @@ export function SubscriptionPlanCard({
         variant={isCurrent ? "outline" : "default"}
         disabled={isCurrent || isProcessing}
         onClick={handleSubscribe}
-        className={`mt-6 w-full rounded-full h-[50px] font-semibold ${
-          isCurrent ? "border-border text-graphite" : "bg-primary hover:bg-primary/90 text-primary-foreground"
+        className={`mt-auto w-full rounded-full h-[50px] font-semibold ${
+          isCurrent ? "" : "bg-primary hover:bg-primary/90 text-primary-foreground"
         }`}
       >
-        {isCurrent ? "Current plan" : isProcessing ? "Starting checkout…" : "Switch to " + plan.name}
+        {isCurrent ? "Current plan" : isProcessing ? "Starting checkout…" : "Choose " + plan.name}
       </Button>
     </div>
   )

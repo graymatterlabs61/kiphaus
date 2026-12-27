@@ -3,7 +3,6 @@ import { SiteHeader } from "@/components/layout/header"
 import { SiteFooter } from "@/components/layout/footer"
 import { PageHero } from "@/components/features/public/page-hero"
 import { ContactForm } from "@/components/features/public/contact-form"
-import { StaggerList, StaggerItem } from "@/components/motion/stagger-list"
 
 const CONTACT_OPTIONS = [
   {
@@ -33,39 +32,53 @@ export default function ContactPage() {
   return (
     <>
       <SiteHeader />
-      <main>
+      <main className="relative isolate">
         <PageHero
-          eyebrow="Contact"
           title="Talk to a real person"
           description="No support ticket queue — reach the right team directly."
         />
 
-        <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
-          <StaggerList className="grid gap-6 sm:grid-cols-3">
-            {CONTACT_OPTIONS.map(({ icon: Icon, title, description, href, label }) => (
-              <StaggerItem key={title}>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block rounded-2xl border border-border p-6 transition-colors hover:border-graphite/50"
-                >
-                  <Icon className="size-6 text-primary" aria-hidden="true" />
-                  <h3 className="mt-4 font-semibold text-ink-black">{title}</h3>
-                  <p className="mt-1 text-body-sm text-smoke tracking-body-sm">{description}</p>
-                  <p className="mt-3 text-body-sm font-semibold text-primary">{label}</p>
-                </a>
-              </StaggerItem>
-            ))}
-          </StaggerList>
-        </section>
+        <section className="gutter grid items-start gap-x-[clamp(28px,5vw,80px)] gap-y-12 pb-24 min-[1001px]:grid-cols-[1fr_1.18fr]">
+          <ul className="border-b border-foreground/15">
+            {CONTACT_OPTIONS.map(
+              ({ icon: Icon, title, description, href, label }) => (
+                <li key={title} className="border-t border-foreground/15">
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-start justify-between gap-6 py-7"
+                  >
+                    <div>
+                      <h2 className="font-perfectly-nineties-regular text-[clamp(25px,2.4vw,34px)] leading-tight">
+                        {title}
+                      </h2>
+                      <p className="mt-1.5 text-[16px] text-muted-foreground">
+                        {description}
+                      </p>
+                      <p className="mt-4 text-[16px] font-semibold underline-offset-4 group-hover:underline">
+                        {label}
+                      </p>
+                    </div>
+                    <Icon
+                      className="mt-1 size-7 shrink-0"
+                      strokeWidth={1.25}
+                      aria-hidden="true"
+                    />
+                  </a>
+                </li>
+              )
+            )}
+          </ul>
 
-        <section className="mx-auto max-w-2xl px-4 pb-24 sm:px-6 lg:px-8">
-          <h2 className="text-heading-sm font-semibold text-ink-black leading-heading-sm">Send a message</h2>
-          <p className="mt-2 text-body-sm text-smoke tracking-body-sm">
-            For anything that isn&rsquo;t urgent — we reply within one business day.
-          </p>
-          <div className="mt-8">
+          <div className="surface rounded-[26px] p-[clamp(24px,3vw,44px)]">
+            <h2 className="font-perfectly-nineties-regular text-[28px] leading-tight">
+              Send a message
+            </h2>
+            <p className="mt-2 mb-8 text-[15px] text-muted-foreground">
+              For anything that isn&rsquo;t urgent — we reply within one
+              business day.
+            </p>
             <ContactForm />
           </div>
         </section>
